@@ -21,7 +21,8 @@ Codex-LinkGuard 用于回答两个问题：
 
 - 项目名：`Codex-LinkGuard`
 - CLI 命令：`codex-linkguard`
-- 形式：Markdown 知识库，可选配跨平台检测 CLI
+- 形式：Markdown 知识库，附带一个 Python 标准库只读 DNS 探针
+- `tools/dns_probe.py` 是 P0 参考实现，负责一次性多源 A/AAAA 对比，不修改系统网络配置
 - 默认运行方式：手动检查
 - 可选运行方式：定时巡检、常驻监控
 - 不提供 GUI
@@ -409,6 +410,7 @@ codex-linkguard version
 - `check` 和 `bench`
 - JSON 输出
 - 脱敏处理
+- `tools/dns_probe.py` 离线判定测试
 - 离线 Mock 测试
 
 验收：固定至少 2 个独立源和 5 个目标域名可以稳定运行，配置了网关时额外验证网关结果，字段格式固定。
