@@ -13,10 +13,52 @@ Codex-LinkGuard 不直接修改用户电脑。它提供诊断规则、故障判�
 5. Agent 检查当前环境后提出最小修改方案
 6. 完成授权范围内的修复并重新验证
 
-示例请求：
+## 发给 Agent 的提示词
+
+将以下提示词连同本仓库一起发送给 Agent。中文和英文版本含义一致。
+
+### 中文版
 
 ```text
-请读取这个 Codex-LinkGuard 仓库，按照 AGENTS.md 和 reports/latest.md 检查当前网络问题。先复核证据，再提出最小修复方案。完成授权范围内的修复后，重新验证并汇报修改前后差异。
+请读取这个 Codex-LinkGuard 仓库，先阅读 AGENTS.md，再阅读 reports/latest.md、diagnosis/ 和 playbooks/ 中与当前问题相关的文件。
+
+请按以下流程处理：
+1. 复核报告是否有真实检测时间、来源和脱敏信息。
+2. 检查当前机器实际状态，不要只相信历史报告。
+3. 判断问题位于 DNS、TCP、TLS、HTTPS、IPv6、代理或出口哪一层。
+4. 说明已确认事实、证据强度、不确定项和可能原因。
+5. 提出最小范围修复方案。
+6. 修改前说明要修改的文件、配置、影响范围和回滚方式。
+7. 只执行我已经授权的修改。
+8. 修改后重新检查 DNS、TCP、TLS 和 HTTPS。
+9. 汇报修改前后差异、验证结果和剩余风险。
+
+不要读取、输出或修改 Token、Cookie、Authorization、API Key。
+不要凭空猜测 DNS IP、代理地址、网关地址或账号状态。
+不要把一次解析结果永久写入 hosts。
+证据不足时停止扩大操作范围。
+```
+
+### English version
+
+```text
+Please use this Codex-LinkGuard repository as the operating guide. Read AGENTS.md first, then read reports/latest.md and the relevant files under diagnosis/ and playbooks/.
+
+Follow this workflow:
+1. Check whether the report has a real observation time, source, and privacy mode.
+2. Inspect the current machine state. Do not rely only on historical reports.
+3. Identify whether the failure is at DNS, TCP, TLS, HTTPS, IPv6, proxy, or egress level.
+4. State confirmed facts, evidence strength, uncertainties, and likely causes.
+5. Propose the smallest reasonable repair.
+6. Before changing anything, describe the files, settings, scope, and rollback plan.
+7. Execute only changes that I have explicitly authorized.
+8. Re-test DNS, TCP, TLS, and HTTPS after the change.
+9. Report the before-and-after differences, verification results, and remaining risks.
+
+Do not read, output, or modify tokens, cookies, Authorization headers, or API keys.
+Do not invent DNS IPs, proxy addresses, gateway addresses, or account status.
+Do not permanently write a single observed DNS address into hosts.
+If the evidence is insufficient, stop expanding the scope of the operation.
 ```
 
 ## 仓库内容
