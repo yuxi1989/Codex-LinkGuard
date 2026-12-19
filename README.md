@@ -20,7 +20,11 @@ Codex-LinkGuard 不直接修改用户电脑。它提供诊断规则、故障判�
 ### 中文版
 
 ```text
-请读取这个 Codex-LinkGuard 仓库，先阅读 AGENTS.md，再阅读 reports/latest.md、diagnosis/ 和 playbooks/ 中与当前问题相关的文件。
+知识库仓库：
+https://github.com/yuxi1989/Codex-LinkGuard
+
+请使用该仓库 main 分支中的最新内容作为诊断和修复参考。
+先阅读 AGENTS.md，再阅读 reports/latest.md、diagnosis/ 和 playbooks/ 中与当前问题相关的文件。
 
 请按以下流程处理：
 1. 复核报告是否有真实检测时间、来源和脱敏信息。
@@ -42,7 +46,11 @@ Codex-LinkGuard 不直接修改用户电脑。它提供诊断规则、故障判�
 ### English version
 
 ```text
-Please use this Codex-LinkGuard repository as the operating guide. Read AGENTS.md first, then read reports/latest.md and the relevant files under diagnosis/ and playbooks/.
+Knowledge base repository:
+https://github.com/yuxi1989/Codex-LinkGuard
+
+Use the latest content from the main branch as the reference for diagnosis and repair.
+Read AGENTS.md first, then read reports/latest.md and the relevant files under diagnosis/ and playbooks/.
 
 Follow this workflow:
 1. Check whether the report has a real observation time, source, and privacy mode.
