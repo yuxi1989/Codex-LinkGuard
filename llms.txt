@@ -30,6 +30,7 @@ In some mainland China network environments, GFW-related DNS pollution, domain-r
 - Clash client DNS independence and TUN-aware verification
 - DNS verdict evidence model and suspected-pollution criteria
 - OS-specific and Clash-specific repair playbooks
+- Read-only multi-source DNS probe at tools/dns_probe.py
 - Evidence-based Agent repair and post-repair verification
 
 ## Safety
