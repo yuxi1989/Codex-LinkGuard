@@ -28,6 +28,8 @@ In some mainland China network environments, GFW-related DNS pollution, domain-r
 - IPv4/IPv6 differences
 - Proxy chain and egress diagnosis
 - Clash client DNS independence and TUN-aware verification
+- DNS verdict evidence model and suspected-pollution criteria
+- OS-specific and Clash-specific repair playbooks
 - Evidence-based Agent repair and post-repair verification
 
 ## Safety
