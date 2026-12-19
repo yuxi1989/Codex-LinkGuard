@@ -1,10 +1,12 @@
 import importlib.util
 import pathlib
+import sys
 import unittest
 
 MODULE_PATH = pathlib.Path(__file__).parents[1] / "tools" / "dns_probe.py"
 SPEC = importlib.util.spec_from_file_location("dns_probe", MODULE_PATH)
 dns_probe = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = dns_probe
 SPEC.loader.exec_module(dns_probe)
 
 
