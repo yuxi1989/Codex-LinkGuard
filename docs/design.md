@@ -1,0 +1,499 @@
+# Codex-LinkGuard 功能设计说明
+
+> **一句话定位**：给 Codex 网络链路装一个小型仪表盘，持续巡检、异常告警、故障定位和证据导出。
+>
+> **项目边界**：只读检测，不修复 DNS，不做代理，不修改系统网络配置，不读取账号凭据。
+
+## 1. 项目目标
+
+Codex-LinkGuard 用于回答两个问题：
+
+1. 当前 Codex 相关网络链路是否正常？
+2. 如果异常，问题更可能出现在 DNS、连接、TLS 还是出口层？
+
+当前链路问题已经修复，项目用于防止异常复发、缩小故障范围和保存证据。
+
+DNS 解析异常可能导致连接失败、超时和重复重连，客户端或上层界面可能将最终错误显示为“模型繁忙”。本项目只能判断网络侧事实，不能证明某一次“模型繁忙”一定由 DNS 引起，也不能判断账号是否被限流或封禁。
+
+## 2. 项目形态
+
+- 项目名：`Codex-LinkGuard`
+- CLI 命令：`codex-linkguard`
+- 形式：跨平台命令行工具
+- 默认运行方式：手动检查
+- 可选运行方式：定时巡检、常驻监控
+- 不提供 GUI
+- 不依赖系统级 TCC 权限
+- 不修改 DNS、路由器、代理、TUN 或账号配置
+
+## 3. 功能边界
+
+| 提供能力 | 明确不做 |
+|---|---|
+| DNS 多源对比 | 不修 DNS |
+| 本地网关 DNS 只读探测 | 不修改网关配置 |
+| 出口地区、ASN 和代理风险信号 | 不做代理、不切换线路 |
+| TCP、TLS、HTTPS、WebSocket 分层探测 | 不调用需要账号凭据的业务接口 |
+| 状态历史和诊断快照 | 不读取 Token、Cookie 或会话 |
+| Markdown、JSON 报告和本地告警 | 不承诺解除封锁或消除真实容量限制 |
+
+## 4. 版本范围
+
+项目采用四层递进设计，每层可以独立验收。
+
+| 版本 | 模块 | 目标 |
+|---|---|---|
+| P0 | `config`、`dnsbench`、`analyzer`、`cli` | 完成 DNS 多源对比和基础判断 |
+| P1 | `dnsprobe`、`egress`、`reporter` | 增加网关、出口和告警 |
+| P2 | `linkprobe`、`state`、`snapshot` | 增加分层链路诊断和历史取证 |
+| P3 | `watch` | 增加定时巡检和常驻运行 |
+
+第一版只要求完成 P0。P1-P3 不应影响 P0 的基本使用。
+
+## 5. 模块设计
+
+### 5.1 `config`
+
+读取 YAML 或环境变量，生成统一配置对象。配置是所有模块的唯一输入来源。
+
+建议配置：
+
+```yaml
+interval_seconds: 30
+
+# 网关地址由 dnsprobe 单独处理，不放入 dnsbench 的 sources。
+gateway: 192.168.1.1
+
+sources:
+  - id: cloudflare
+    role: public_reference
+    endpoint: https://cloudflare-dns.com/dns-query
+
+  - id: custom
+    role: reference
+    endpoint: https://example.com/dns-query
+    confidence_weight: 0.5
+
+targets:
+  - chatgpt.com
+  - api.openai.com
+  - example.com
+
+record_types:
+  - A
+  - AAAA
+
+fake_ip_ranges:
+  - 198.18.0.0/15
+
+thresholds:
+  dns_timeout_ms: 3000
+  alert_after_failures: 2
+  recovery_after_successes: 2
+  dedup_window_seconds: 1800
+```
+
+要求：
+
+- 配置错误时立即退出
+- 不自动修改配置
+- 配置文件默认使用用户权限保存
+- 输出配置哈希，便于确认测试使用的配置版本
+
+### 5.2 `dnsbench`
+
+对每个目标域名并发查询多个独立 DNS 源，保存原始事实，不进行价值判断。
+
+本模块不直接查询本地网关。网关查询由 `dnsprobe` 负责，避免同一网关被重复采集和重复告警。
+
+每条结果至少包含：
+
+```json
+{
+  "source": "cloudflare",
+  "target_hash": "...",
+  "record_type": "A",
+  "status": "success",
+  "rcode": "NOERROR",
+  "answers": ["..."],
+  "elapsed_ms": 82,
+  "transport": "doh",
+  "observed_at": "..."
+}
+```
+
+支持的基本状态：
+
+- `success`
+- `timeout`
+- `connection_error`
+- `tls_error`
+- `servfail`
+- `nxdomain`
+- `invalid_response`
+
+要求：
+
+- 单次探测不重试
+- 同时支持 A 和 AAAA
+- 记录 IPv4 与 IPv6 结果
+- DoH 响应必须校验 HTTP 状态、Content-Type 和 DNS 报文格式
+- 不把 HTTP 错误页当成 DNS 响应
+
+### 5.3 `analyzer`
+
+根据 `dnsbench` 和 `dnsprobe` 的原始结果生成分类和最终判断。事实与判断分离保存。
+
+建议状态枚举：
+
+```text
+clean
+mismatch
+suspected_pollution
+fake_ip_suspected
+resolver_unreachable
+cdn_variation
+insufficient_evidence
+```
+
+判定原则：
+
+1. 至少使用两个独立源，其中至少一个不是自建源。
+2. 配置了网关时，将网关结果纳入比对，但网关不是必选源。
+3. 自建 DNS 只能作为参考源，不能单独形成结论。
+4. 同一出口、同一代理链路或同一服务商的源，不能视为完全独立。
+5. 海外目标的异常地址差异可以进入污染分析。
+6. CDN 多 IP、IPv4/IPv6 差异和地区调度需要先分类为正常差异，再决定是否告警。
+7. 命中 Fake-IP 网段只标记为 `fake_ip_suspected`，不能直接证明污染。
+8. 源数量不足或结果互相矛盾时，返回 `insufficient_evidence`。
+
+最终结果示例：
+
+```json
+{
+  "verdict": "clean",
+  "confidence": 0.86,
+  "reason_codes": [
+    "independent_sources_agree",
+    "no_fake_ip_match"
+  ]
+}
+```
+
+置信度采用简单规则计算，避免引入复杂模型：
+
+```text
+confidence = 基础分 + 独立源一致性加分 - 证据缺失扣分
+```
+
+建议规则：
+
+- 两个独立源成功且结果一致：0.80
+- 每增加一个独立一致源：+0.05，最高 0.95
+- 只有一个有效源：最高 0.50
+- 自建源只按配置权重计入，不得单独提高到 0.70 以上
+- 结果包含超时、SERVFAIL 或互相矛盾：每项 -0.10，最低 0.00
+
+状态映射：
+
+| 原始状态 | 分析分类 | 说明 |
+|---|---|---|
+| `success` 且独立源一致 | `clean` | 当前证据支持正常 |
+| `success` 但地址集合不同 | `mismatch` 或 `cdn_variation` | 先根据目标类型分类 |
+| 命中配置的 Fake-IP 网段 | `fake_ip_suspected` | 仅表示疑似 Fake-IP |
+| `timeout`、`connection_error`、`tls_error` | `resolver_unreachable` | DNS 源或其传输层不可用 |
+| `servfail`、`invalid_response` | `resolver_unreachable` | DNS 响应异常 |
+| `nxdomain` | `mismatch` | 需与其他源结果比较 |
+| 有效证据不足 | `insufficient_evidence` | 不形成污染结论 |
+
+### 5.4 `dnsprobe`
+
+只读检查用户配置的本地网关 DNS 或 DoH 地址，并负责网关域名查询。网关结果可以交给 `analyzer` 与 `dnsbench` 的独立源进行比较。
+
+可以判断：
+
+- 地址是否可达
+- 查询是否超时
+- DoH TLS 是否成功
+- DNS 响应是否有效
+- 结果是否与参考源明显不一致
+
+不能判断：
+
+- 网关内部是否使用了 DoH
+- 网关是否记录或转发了查询
+- 网关配置是否被自动修改
+
+### 5.5 `egress`
+
+采集流量出口的有限信息，只输出风险信号：
+
+- ASN
+- 国家或地区
+- IPv4/IPv6 出口差异
+- 是否检测到系统代理环境
+- DNS 出口与流量出口是否存在明显差异
+
+地区差异只能作为提示，不能直接判定 DNS 泄露或代理泄露。
+
+### 5.6 `linkprobe`
+
+对配置的目标端点进行分层探测：
+
+```text
+DNS → TCP → TLS → HTTPS/WebSocket
+```
+
+每层独立记录状态。HTTPS 探针只建立连接并读取响应，不调用需要账号凭据的业务接口。
+
+例如：
+
+```text
+DNS: success
+TCP: success
+TLS: success
+HTTPS: 401
+结论: 传输链路正常，业务认证未通过
+```
+
+支持的错误分类：
+
+- `dns_failed`
+- `tcp_timeout`
+- `tcp_refused`
+- `tls_timeout`
+- `tls_certificate_error`
+- `http_error`
+- `websocket_handshake_error`
+
+### 5.7 `reporter`
+
+生成：
+
+- 终端文本
+- JSON
+- Markdown
+
+告警规则：
+
+- 连续失败达到阈值后告警
+- 连续恢复达到阈值后发送恢复通知
+- 同类告警在去重窗口内只发送一次
+- 网络异常时仍保留基础探测，不停止整个监控
+
+### 5.8 `state`
+
+P2 使用 SQLite 保存短期历史，建议保存：
+
+- 检查运行记录
+- 源结果
+- 最终判断
+- 告警事件
+- 配置哈希
+- 工具版本
+
+不保存 Token、Cookie、Authorization 或其他凭据。
+
+### 5.9 `snapshot`
+
+导出一个独立可读的诊断包，包含：
+
+- 当前检查结果
+- 最近一段时间的历史摘要
+- 工具版本
+- 配置哈希
+- 测试时间
+- 数据源列表
+- 脱敏模式
+- 失败层级和原因
+
+默认生成脱敏快照。用户显式开启后才允许保存完整域名和 IP。凭据永远不能写入快照。
+
+### 5.10 `watch`
+
+按固定周期运行检查，默认不改变系统设置。
+
+要求：
+
+- 单次探测不重试
+- 主源失败后，下一个周期继续检查
+- 支持静默时段
+- 支持告警去重
+- 支持进程重启后继续工作
+- 记录计划次数、成功次数和失败次数
+
+## 6. 脱敏规则
+
+默认日志和报告不写入：
+
+- 完整域名
+- 完整 URL
+- 完整 IP
+- 端口
+- Token
+- Cookie
+- Authorization
+- API Key
+
+默认保留：
+
+- 域名哈希
+- IP 网段
+- ASN
+- 国家或地区
+- DNS 记录类型
+- HTTP 状态码
+- 错误分类
+- 解析耗时
+
+快照必须明确写入：
+
+```json
+{
+  "privacy_mode": "redacted",
+  "contains_raw_domain": false,
+  "contains_raw_ip": false
+}
+```
+
+## 7. CLI 设计
+
+```bash
+codex-linkguard check
+codex-linkguard bench
+codex-linkguard diagnose
+codex-linkguard snapshot
+codex-linkguard watch
+codex-linkguard config validate
+codex-linkguard version
+```
+
+通用参数：
+
+```bash
+--format text|json|markdown
+--quiet
+--no-color
+--strict
+--config <path>
+```
+
+`--strict` 会把 `insufficient_evidence`、`mismatch`、`suspected_pollution` 和链路异常都视为失败，适合 CI 或定时任务。默认模式下，只有工具错误返回非零退出码。
+
+退出码：
+
+```text
+0  检查正常
+1  检测到异常
+2  配置错误
+3  工具运行错误
+4  证据不足，无法形成可靠判断
+```
+
+## 8. 迭代计划
+
+### I1：P0 MVP
+
+包含：
+
+- 配置读取
+- DNS 多源并发查询
+- A/AAAA 记录
+- 基础分析
+- `check` 和 `bench`
+- JSON 输出
+- 脱敏处理
+- 离线 Mock 测试
+
+验收：固定至少 2 个独立源和 5 个目标域名可以稳定运行，配置了网关时额外验证网关结果，字段格式固定。
+
+### I2：P0 收尾
+
+包含：
+
+- 完善污染和 CDN 差异判定
+- 置信度
+- Markdown 报告
+- 退出码
+- 已知干净样本和错误样本测试
+
+### I3：P1
+
+包含：
+
+- 网关 DNS 探测
+- 出口信息
+- 告警去重
+
+### I4：P2
+
+包含：
+
+- TCP/TLS/HTTPS/WebSocket 分层探测
+- SQLite 历史
+- 诊断快照
+
+### I5：P3
+
+包含：
+
+- 常驻监控
+- 静默时段
+- 失败限频
+- 配置扩展
+- 24 小时稳定性测试
+
+## 9. 验收标准
+
+### 功能
+
+- 至少 3 个独立源完成解析
+- 固定目标域名可重复运行
+- 同时支持 A 和 AAAA
+- 源结果差异有分类原因
+- 单次探测不重试
+
+### 判定
+
+- 干净样本判定为 `clean`
+- 模拟错误地址判定为 `mismatch` 或 `suspected_pollution`
+- CDN 多 IP 差异不直接判为污染
+- 源不足时返回 `insufficient_evidence`
+
+### 链路
+
+- 能分别记录 DNS、TCP、TLS、HTTPS/WebSocket 状态
+- 故障注入时能定位首个失败层
+- HTTP 401/403 不直接判为网络失败
+
+### 安全
+
+- 默认日志不含完整域名、URL、端口、IP 或凭据
+- Token、Cookie 和 Authorization 永远不写入文件
+- 快照明确记录脱敏模式
+- 运行前后不修改系统网络配置
+
+### 稳定性
+
+- 24 小时运行可用率达到 99%
+- 告警按窗口去重
+- 进程重启后可以继续运行
+- 配置版本和工具版本可追溯
+
+## 10. 非目标和能力限制
+
+Codex-LinkGuard 不能：
+
+- 证明某次“模型繁忙”一定由 DNS 引起
+- 判断账号是否被封禁、限流或风控
+- 证明目标服务端容量是否充足
+- 证明网关内部使用了某种 DNS 加密协议
+- 证明代理服务商没有记录流量
+- 保证所有 Codex 客户端使用相同的 DNS 和代理链路
+- 自动修复 DNS、代理、路由或系统网络设置
+
+## 11. 项目结论
+
+Codex-LinkGuard 是一个小型、只读、可取证的链路监控 CLI。
+
+第一阶段只完成 DNS 多源对比和基础判断，后续逐步增加网关、出口、链路和历史能力。项目的价值是发现网络异常、缩小故障范围、保存证据，而不是替用户修复网络或承诺消除所有“模型繁忙”。
