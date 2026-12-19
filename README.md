@@ -11,6 +11,34 @@ Codex-LinkGuard is a public Markdown knowledge base for diagnosing Codex-related
 
 Codex-LinkGuard 不直接修改用户电脑。它提供诊断规则、故障判断、修复手册、Agent 工作规范和检测报告模板。用户可以把本仓库和当前检测报告交给 Agent，由 Agent 检查现状、制定修复方案、执行授权范围内的修改，并在修改后复验。
 
+## 项目背景
+
+在中国大陆部分网络环境中，Codex 或 ChatGPT 可能出现“模型繁忙”、请求超时、连接失败或反复网络重试。
+
+其中一种可能原因是 GFW 造成的域名解析污染、访问干扰或连接阻断。域名可能被解析到错误、不可达的地址，或者连接在请求发送后被阻断，导致客户端无法收到正确响应。经过多次超时和重试后，界面可能将最终错误显示为“模型繁忙”。
+
+这只是网络侧的一种可能原因。真实的服务端容量限制、账号状态、代理质量和其他链路故障也可能产生类似现象。Codex-LinkGuard 不直接认定故障原因，而是通过 DNS 多源对比、TCP、TLS、HTTPS、IPv4/IPv6、代理和出口检查，帮助 Agent 区分不同故障层并保存诊断证据。
+
+## 项目目的
+
+Codex-LinkGuard 的目标是：
+
+- 发现 DNS 污染、解析异常和多源结果不一致
+- 判断请求失败发生在 DNS、TCP、TLS、HTTPS、IPv4/IPv6、代理或出口哪一层
+- 区分网络侧异常与真实服务端容量问题
+- 为 Agent 提供结构化检测报告、诊断规则和修复手册
+- 在修复后重新验证链路是否恢复
+
+项目不承诺消除所有“模型繁忙”，也不直接修改 DNS、hosts、代理、路由或账号配置。
+
+## Background
+
+In some mainland China network environments, Codex or ChatGPT may show “model busy”, request timeouts, connection failures, or repeated network retries.
+
+One possible cause is GFW-related DNS pollution, domain-resolution interference, or connection blocking. A hostname may resolve to an incorrect or unreachable address, or the connection may be blocked after the request is sent. The client may then fail to receive the expected response, and repeated timeouts and retries may eventually appear as a generic “model busy” error.
+
+This is only one possible network-side cause. Genuine service capacity limits, account status, proxy quality, and other transport failures can produce similar symptoms. Codex-LinkGuard does not assume the cause. It compares DNS sources and checks TCP, TLS, HTTPS, IPv4/IPv6, proxy, and egress signals so an Agent can identify the failing layer and preserve evidence.
+
 ## 适合解决的问题
 
 - Codex 或 ChatGPT 客户端出现网络超时、连接失败或疑似“模型繁忙”
