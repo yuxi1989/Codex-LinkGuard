@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Codex-LinkGuard Diagnostic Report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "observed_at",
+    "tool_version",
+    "privacy_mode",
+    "verdict",
+    "confidence",
+    "dns_results"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "observed_at": {
+      "type": "string"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "knowledge_base_version": {
+      "type": "string"
+    },
+    "privacy_mode": {
+      "type": "string",
+      "enum": [
+        "redacted",
+        "local_unredacted"
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "answer_mismatch",
+        "cdn_variation",
+        "local_override",
+        "fake_ip_suspected",
+        "resolver_error",
+        "suspected_pollution",
+        "blocked_after_dns",
+        "insufficient_evidence"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "failed_layer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dns_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "resolver_operator",
+          "transport",
+          "path",
+          "source_group",
+          "record_type",
+          "status"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "resolver_operator": {
+            "type": "string"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "udp53",
+              "tcp53",
+              "doh",
+              "dot",
+              "unknown"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "proxy",
+              "tun",
+              "gateway",
+              "unknown"
+            ]
+          },
+          "egress_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_group": {
+            "type": "string"
+          },
+          "direct_or_proxy": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "proxy",
+              "unknown"
+            ]
+          },
+          "target_hash": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "rcode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cname_chain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ttl": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "elapsed_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "observed_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "link_results": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "confirmed_facts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
