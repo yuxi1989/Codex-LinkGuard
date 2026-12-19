@@ -153,6 +153,10 @@ No. The repository provides rules and repair playbooks. Changes are performed by
 - `docs/design.md`：项目设计和能力边界
 - `diagnosis/`：诊断规则和故障分类
 - `diagnosis/clash-dns-independence.md`：不同 Clash 客户端和内核的 DNS 独立性说明
+- `diagnosis/dns-verdict.md`：DNS 异常、疑似污染和证据不足的判定规则
+- `schemas/diagnostic-report.schema.json`：机器可读报告格式
+- `samples/`：clean、answer mismatch 和 suspected pollution 示例
+- `playbooks/*-repair.md`：macOS、Windows、Linux 和 Clash 修复手册
 - `playbooks/`：修复手册
 - `prompts/`：可复制给 Agent 的任务提示词
 - `reports/`：检测报告模板和当前报告位置
