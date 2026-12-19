@@ -62,6 +62,12 @@ Codex network diagnostics · DNS troubleshooting · AI Agent repair playbook · 
 
 ## 使用方式
 
+先运行只读 DNS 探针：
+
+    python3 tools/dns_probe.py --domain chatgpt.com --output markdown
+
+再将输出内容脱敏后填入 `reports/latest.md`，最后把仓库和报告交给 Agent。
+
 1. 运行检测工具，或手动填写 `reports/latest.md`
 2. 将本仓库连接给 Agent
 3. 要求 Agent 先读取 `AGENTS.md`
@@ -157,6 +163,7 @@ No. The repository provides rules and repair playbooks. Changes are performed by
 - `schemas/diagnostic-report.schema.json`：机器可读报告格式
 - `samples/`：clean、answer mismatch 和 suspected pollution 示例
 - `playbooks/*-repair.md`：macOS、Windows、Linux 和 Clash 修复手册
+- `tools/dns_probe.py`：无第三方依赖的只读 DNS 多源探针
 - `playbooks/`：修复手册
 - `prompts/`：可复制给 Agent 的任务提示词
 - `reports/`：检测报告模板和当前报告位置
