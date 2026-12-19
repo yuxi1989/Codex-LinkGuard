@@ -29,3 +29,9 @@ Allow raw local output only when explicitly needed:
 ## Interpretation
 
 The tool can identify clean agreement, insufficient evidence, and answer mismatch. It does not automatically label an answer mismatch as DNS pollution. Repeated samples, independent paths, Clash/TUN checks, Fake-IP checks, hosts checks, and TCP/TLS verification remain necessary.
+
+## Local tests
+
+Run the offline verdict tests without making network requests:
+
+    python3 tests/test_dns_probe.py
