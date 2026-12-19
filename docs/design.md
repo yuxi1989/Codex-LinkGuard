@@ -205,11 +205,11 @@ confidence = 基础分 + 独立源一致性加分 - 证据缺失扣分
 | 原始状态 | 分析分类 | 说明 |
 |---|---|---|
 | `success` 且独立源一致 | `clean` | 当前证据支持正常 |
-| `success` 但地址集合不同 | `mismatch` 或 `cdn_variation` | 先根据目标类型分类 |
+| `success` 但地址集合不同 | `answer_mismatch` 或 `cdn_variation` | 先根据目标类型分类 |
 | 命中配置的 Fake-IP 网段 | `fake_ip_suspected` | 仅表示疑似 Fake-IP |
 | `timeout`、`connection_error`、`tls_error` | `resolver_unreachable` | DNS 源或其传输层不可用 |
 | `servfail`、`invalid_response` | `resolver_unreachable` | DNS 响应异常 |
-| `nxdomain` | `mismatch` | 需与其他源结果比较 |
+| `nxdomain` | `answer_mismatch` | 需与其他源结果比较 |
 | 有效证据不足 | `insufficient_evidence` | 不形成污染结论 |
 
 ### 5.4 `dnsprobe`
@@ -384,7 +384,7 @@ codex-linkguard version
 --config <path>
 ```
 
-`--strict` 会把 `insufficient_evidence`、`mismatch`、`suspected_pollution` 和链路异常都视为失败，适合 CI 或定时任务。默认模式下，只有工具错误返回非零退出码。
+`--strict` 会把 `insufficient_evidence`、`answer_mismatch`、`suspected_pollution` 和链路异常都视为失败，适合 CI 或定时任务。默认模式下，只有工具错误返回非零退出码。
 
 退出码：
 
@@ -462,7 +462,7 @@ codex-linkguard version
 ### 判定
 
 - 干净样本判定为 `clean`
-- 模拟错误地址判定为 `mismatch` 或 `suspected_pollution`
+- 模拟错误地址判定为 `answer_mismatch` 或 `suspected_pollution`
 - CDN 多 IP 差异不直接判为污染
 - 源不足时返回 `insufficient_evidence`
 
