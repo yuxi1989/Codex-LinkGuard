@@ -1,0 +1,14 @@
+# Local diagnostic data
+reports/*.json
+reports/*.log
+reports/snapshots/
+reports/raw/
+
+# Local configuration
+.env
+*.local.yaml
+*.local.yml
+
+# Runtime data
+*.sqlite
+*.db
