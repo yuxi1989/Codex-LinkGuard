@@ -16,6 +16,10 @@ It does not directly change the user's computer. An authorized Agent reads the r
 4. Select a relevant playbook under [playbooks](https://github.com/yuxi1989/Codex-LinkGuard/tree/main/playbooks).
 5. Use the bilingual repair prompt in [README.md](https://github.com/yuxi1989/Codex-LinkGuard#%E5%8F%91%E7%BB%99-agent-%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D).
 
+## Background
+
+In some mainland China network environments, GFW-related DNS pollution, domain-resolution interference, or connection blocking may contribute to Codex timeouts, connection failures, repeated retries, or generic model-busy messages. This is only one possible cause. The repository uses evidence-based DNS and transport checks instead of assuming the cause.
+
 ## Key topics
 
 - Codex network timeout and suspected model-busy errors
