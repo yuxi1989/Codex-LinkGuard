@@ -150,13 +150,17 @@ thresholds:
 
 ```text
 clean
-mismatch
-suspected_pollution
-fake_ip_suspected
-resolver_unreachable
+answer_mismatch
 cdn_variation
+local_override
+fake_ip_suspected
+resolver_error
+suspected_pollution
+blocked_after_dns
 insufficient_evidence
 ```
+
+DNS 污染只能作为疑似结论。需要多源、不同路径、连续采样和链路结果共同支持，单次不一致不能直接判定污染。
 
 判定原则：
 
