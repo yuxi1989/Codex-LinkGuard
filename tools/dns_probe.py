@@ -263,13 +263,29 @@ def make_result(
 
 
 def verdict(results: list[Result]) -> tuple[str, float, list[str]]:
-    success = [r for r in results if r.status == "success"]
-    sets = {tuple(sorted(r.answers)) for r in success}
-    if len(success) < 2:
-        return "insufficient_evidence", 0.35, ["fewer_than_two_successful_sources"]
-    if len(sets) == 1:
-        return "clean", min(0.80 + 0.05 * (len(success) - 2), 0.95), ["independent_sources_agree"]
-    return "answer_mismatch", 0.45, ["source_answer_sets_differ", "pollution_not_proven"]
+    by_type: dict[str, list[Result]] = {}
+    for item in results:
+        if item.status == "success":
+            by_type.setdefault(item.record_type, []).append(item)
+    comparable: list[tuple[str, list[Result]]] = []
+    for record_type, items in by_type.items():
+        operators = {item.resolver_operator for item in items}
+        if len(items) >= 2 and len(operators) >= 2:
+            comparable.append((record_type, items))
+    if not comparable:
+        return "insufficient_evidence", 0.35, ["fewer_than_two_independent_successful_sources"]
+    for record_type, items in comparable:
+        answer_sets = {tuple(sorted(item.answers)) for item in items}
+        if len(answer_sets) > 1:
+            return "answer_mismatch", 0.45, [
+                f"{record_type}_answer_sets_differ",
+                "pollution_not_proven",
+            ]
+    sample_count = min(len(items) for _, items in comparable)
+    return "clean", min(0.80 + 0.05 * (sample_count - 2), 0.95), [
+        "independent_sources_agree",
+        "record_types_compared_separately",
+    ]
 
 
 def render_markdown(report: dict[str, Any]) -> str:
