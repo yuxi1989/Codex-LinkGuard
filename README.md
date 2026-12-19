@@ -27,6 +27,12 @@ Codex-LinkGuard 不直接修改用户电脑。它提供诊断规则、故障判�
 - `playbooks/`：修复手册
 - `prompts/`：可复制给 Agent 的任务提示词
 - `reports/`：检测报告模板和当前报告位置
+- `kb.yml`：知识库版本和默认工作模式
+- `.gitignore`：避免本机报告、日志和数据库被提交
+
+## 公开仓库使用注意
+
+不要把包含完整 IP、完整域名、代理地址、Token、Cookie 或本机路径的真实报告提交到公开仓库。请先脱敏，再填写 `reports/latest.md`。
 
 ## 安全边界
 
