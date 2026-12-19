@@ -1,8 +1,36 @@
 # Codex-LinkGuard
 
-> 面向 Agent 的 Codex 网络链路诊断与修复知识库。
+> 面向 Agent 的 Codex 网络链路诊断与修复知识库。  
+> An Agent-ready knowledge base for diagnosing and repairing Codex network links.
+
+**Codex-LinkGuard 是什么？**  
+Codex-LinkGuard 是一个公开的 Markdown 知识库，用于分析 Codex 相关的 DNS、TCP、TLS、HTTPS、IPv4/IPv6、代理和出口问题。它帮助 Agent 根据当前检测报告检查网络状态、定位故障层、提出最小修复方案，并在授权后完成复验。
+
+**What is Codex-LinkGuard?**  
+Codex-LinkGuard is a public Markdown knowledge base for diagnosing Codex-related DNS, TCP, TLS, HTTPS, IPv4/IPv6, proxy, and egress problems. It helps an Agent inspect current evidence, identify the failing layer, propose a minimal repair, and verify the result after authorization.
 
 Codex-LinkGuard 不直接修改用户电脑。它提供诊断规则、故障判断、修复手册、Agent 工作规范和检测报告模板。用户可以把本仓库和当前检测报告交给 Agent，由 Agent 检查现状、制定修复方案、执行授权范围内的修改，并在修改后复验。
+
+## 适合解决的问题
+
+- Codex 或 ChatGPT 客户端出现网络超时、连接失败或疑似“模型繁忙”
+- DNS 多源解析结果不一致、SERVFAIL、NXDOMAIN 或疑似 Fake-IP
+- DNS 正常但 TCP、TLS、HTTPS 或 WebSocket 连接失败
+- IPv4 正常而 IPv6 异常
+- 代理环境、出口地区或网关 DNS 结果异常
+- 需要把网络检测证据交给 Agent 进行定位、修复和复验
+
+## Suitable for
+
+- Codex or ChatGPT network timeouts, connection failures, or suspected false “model busy” errors
+- DNS mismatches, SERVFAIL, NXDOMAIN, or suspected Fake-IP responses
+- TCP, TLS, HTTPS, or WebSocket failures after DNS succeeds
+- IPv4/IPv6 differences and proxy or egress inconsistencies
+- Giving structured network evidence to an Agent for diagnosis, repair, and verification
+
+## 关键词 / Keywords
+
+Codex network diagnostics · DNS troubleshooting · AI Agent repair playbook · TCP TLS debugging · 代理链路排查 · DNS 污染判断 · 网络故障定位知识库
 
 ## 使用方式
 
@@ -68,6 +96,28 @@ Do not invent DNS IPs, proxy addresses, gateway addresses, or account status.
 Do not permanently write a single observed DNS address into hosts.
 If the evidence is insufficient, stop expanding the scope of the operation.
 ```
+
+## 常见问题 / FAQ
+
+### 这个项目能解决“模型繁忙”吗？
+
+它可以检查 DNS、连接和代理链路是否存在异常，并帮助 Agent 区分网络故障与服务端或账号问题。它不能保证消除真实容量限制，也不能证明某次“模型繁忙”一定由 DNS 引起。
+
+### Does it remove model-busy errors?
+
+It checks DNS and network-layer evidence and helps an Agent distinguish connectivity problems from service-side or account issues. It does not remove genuine capacity limits or prove that a specific model-busy error was caused by DNS.
+
+### 它会自动修改 DNS 或 hosts 吗？
+
+不会。仓库提供规则和修复流程，具体修改由用户授权的 Agent 执行。单次解析结果不得直接写入 hosts。
+
+### Does it automatically change DNS or hosts?
+
+No. The repository provides rules and repair playbooks. Changes are performed by an Agent only within the user's authorization. A single observed DNS address must never be written permanently to hosts.
+
+### 这个仓库与代理工具是什么关系？
+
+它不做代理、不切换节点、不修改路由，也不读取账号凭据。它只分析 DNS、连接、TLS、代理环境和出口相关证据。
 
 ## 仓库内容
 
