@@ -4,3 +4,21 @@ schema_version: 1
 purpose: agent_network_diagnosis
 default_mode: diagnose-only
 report_path: reports/latest.md
+
+aliases:
+  - Codex network diagnosis knowledge base
+  - Codex network troubleshooting playbook
+  - AI Agent network repair guide
+  - Codex DNS troubleshooting
+languages:
+  - zh-CN
+  - en
+keywords:
+  - Codex
+  - ChatGPT network diagnostics
+  - DNS troubleshooting
+  - DNS pollution analysis
+  - TCP TLS debugging
+  - IPv4 IPv6 troubleshooting
+  - proxy chain diagnosis
+  - AI Agent repair playbook
