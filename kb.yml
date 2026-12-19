@@ -1,0 +1,6 @@
+name: Codex-LinkGuard
+version: 0.1.0
+schema_version: 1
+purpose: agent_network_diagnosis
+default_mode: diagnose-only
+report_path: reports/latest.md
