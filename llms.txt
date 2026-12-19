@@ -27,6 +27,7 @@ In some mainland China network environments, GFW-related DNS pollution, domain-r
 - TCP, TLS, HTTPS, and WebSocket failures
 - IPv4/IPv6 differences
 - Proxy chain and egress diagnosis
+- Clash client DNS independence and TUN-aware verification
 - Evidence-based Agent repair and post-repair verification
 
 ## Safety
