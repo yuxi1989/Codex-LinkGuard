@@ -120,7 +120,16 @@ def read_name(data: bytes, offset: int) -> tuple[str, int]:
         cursor += 1
         if cursor + length > len(data):
             raise ValueError("truncated DNS label")
-        labels.append(data[cursor:cursor + length].decode("idna", errors="replace"))
+        raw_label = data[cursor:cursor + length]
+        # DNS wire labels are ASCII/punycode. Decode IDNA only after the
+        # byte-to-text conversion. The idna codec does not support the
+        # ``errors`` argument on all supported Python versions.
+        ascii_label = raw_label.decode("ascii", errors="replace")
+        try:
+            label = ascii_label.encode("ascii").decode("idna")
+        except (UnicodeError, LookupError):
+            label = ascii_label
+        labels.append(label)
         cursor += length
     return ".".join(labels), end_offset
 

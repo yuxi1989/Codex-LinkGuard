@@ -31,6 +31,12 @@ def result(source, operator, record_type, answers, status="success"):
 
 
 class VerdictTests(unittest.TestCase):
+    def test_read_name_decodes_ascii_without_idna_error_handler(self):
+        encoded = b"\x07chatgpt\x03com\x00"
+        name, offset = dns_probe.read_name(encoded, 0)
+        self.assertEqual(name, "chatgpt.com")
+        self.assertEqual(offset, len(encoded))
+
     def test_record_types_are_compared_separately(self):
         verdict, _, _ = dns_probe.verdict([
             result("a", "resolver-a", "A", ["1.2.3.x"]),
