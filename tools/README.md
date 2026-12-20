@@ -1,6 +1,6 @@
 # Read-only DNS probe
 
-This directory contains the first executable P0 probe. It performs one sampling run, does not retry, and never changes DNS, hosts, proxy, TUN, routes, or account settings.
+This directory contains the executable P0 probe. It performs one sampling run, keeps complete local DNS evidence, does not retry, and never changes DNS, hosts, proxy, TUN, routes, or account settings.
 
 ## Requirements
 
@@ -8,30 +8,29 @@ This directory contains the first executable P0 probe. It performs one sampling 
 - Network access to the configured DoH endpoints
 - No third-party Python packages
 
-## Examples
+## Output
 
-Markdown report:
+The default output is a compact summary for Agent context:
 
-    python3 tools/dns_probe.py --domain chatgpt.com
+    python3 tools/dns_probe.py --domain chatgpt.com --output summary
 
-JSON report:
+Use Markdown or JSON when detailed local evidence is needed:
 
+    python3 tools/dns_probe.py --domain chatgpt.com --output markdown
     python3 tools/dns_probe.py --domain chatgpt.com --output json
 
 Use a proxy for the DoH sources:
 
     python3 tools/dns_probe.py --domain chatgpt.com --proxy http://127.0.0.1:7897 --output json
 
-Allow raw local output only when explicitly needed:
-
-    python3 tools/dns_probe.py --domain chatgpt.com --unredacted
+Generated reports can contain full local domains, IPs, CNAMEs and TTLs. Keep them private. Never include Token, Cookie, Authorization, API Key or proxy passwords.
 
 ## Interpretation
 
-The tool can identify clean agreement, insufficient evidence, and answer mismatch. It does not automatically label an answer mismatch as DNS pollution. Repeated samples, independent paths, Clash/TUN checks, Fake-IP checks, hosts checks, and TCP/TLS verification remain necessary.
+The tool can identify clean agreement, insufficient evidence, answer mismatch, resolver errors and local Fake-IP signals. It does not automatically label an answer mismatch as DNS pollution. Repeated samples, independent paths, Clash/TUN checks, hosts checks, and TCP/TLS verification remain necessary.
 
 ## Local tests
 
 Run the offline verdict tests without making network requests:
 
-    python3 tests/test_dns_probe.py
+    python3 -m unittest discover -s tests -v

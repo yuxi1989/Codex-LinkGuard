@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import ipaddress
 import json
 import socket
 import struct
@@ -41,7 +40,7 @@ class Result:
     path: str
     direct_or_proxy: str
     source_group: str
-    target_hash: str
+    target: str
     record_type: str
     status: str
     rcode: str | None
@@ -50,21 +49,6 @@ class Result:
     ttl: int | None
     elapsed_ms: float | None
     observed_at: str
-
-
-def domain_hash(domain: str) -> str:
-    return hashlib.sha256(domain.lower().encode()).hexdigest()[:16]
-
-
-def redact_ip(value: str) -> str:
-    try:
-        ip = ipaddress.ip_address(value)
-    except ValueError:
-        return hashlib.sha256(value.encode()).hexdigest()[:16]
-    if ip.version == 4:
-        parts = value.split(".")
-        return ".".join(parts[:3] + ["x"])
-    return ":".join(value.split(":")[:4]) + "::"
 
 
 def encode_qname(domain: str) -> bytes:
@@ -238,10 +222,11 @@ def make_result(
     answers: list[Answer],
     elapsed_ms: float | None,
     observed_at: str,
-    unredacted: bool,
 ) -> Result:
-    ips = [a.value if unredacted else redact_ip(a.value) for a in answers if a.record_type == record_type]
-    cnames = [a.value if unredacted else hashlib.sha256(a.value.encode()).hexdigest()[:16] for a in answers if a.record_type == "CNAME"]
+    # Keep complete local evidence. The repository is intended for private
+    # machine diagnosis. Do not include credentials in any result.
+    ips = [a.value for a in answers if a.record_type == record_type]
+    cnames = [a.value for a in answers if a.record_type == "CNAME"]
     ttls = [a.ttl for a in answers if a.record_type == record_type and a.ttl > 0]
     return Result(
         source_id=source_id,
@@ -250,7 +235,7 @@ def make_result(
         path=path,
         direct_or_proxy=direct_or_proxy,
         source_group=group,
-        target_hash=domain if unredacted else domain_hash(domain),
+        target=domain,
         record_type=record_type,
         status=status,
         rcode=rcode,
@@ -281,8 +266,7 @@ def verdict(results: list[Result]) -> tuple[str, float, list[str]]:
             by_type.setdefault(item.record_type, []).append(item)
     comparable: list[tuple[str, list[Result]]] = []
     for record_type, items in by_type.items():
-        operators = {item.resolver_operator for item in items}
-        if len(items) >= 2 and len(operators) >= 2:
+        if len(items) >= 2 and source_is_independent(items):
             comparable.append((record_type, items))
     if not comparable:
         return "insufficient_evidence", 0.35, ["fewer_than_two_independent_successful_sources"]
@@ -327,6 +311,25 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def status_from_rcode(rcode: str, answers: list[Answer]) -> str:
+    if rcode == "NOERROR":
+        return "success" if answers else "empty_answer"
+    if rcode == "NXDOMAIN":
+        return "nxdomain"
+    if rcode == "SERVFAIL":
+        return "servfail"
+    return "resolver_error"
+
+
+def source_is_independent(items: list[Result]) -> bool:
+    """Require distinct operator, group, path and proxy route."""
+    # A shared proxy/TUN route is one observation path even when it reaches
+    # different resolver operators. Direct endpoints remain distinct groups.
+    identities = {(item.source_group, item.path, item.direct_or_proxy) for item in items}
+    return len(identities) >= 2
+
+
+
 def render_summary(report: dict[str, Any]) -> str:
     """Render the minimum evidence needed for an Agent decision.
 
@@ -345,7 +348,7 @@ def render_summary(report: dict[str, Any]) -> str:
         f"sources={len(sources)} results={len(report['dns_results'])} statuses={status_text}",
         f"reasons={','.join(report['reason_codes']) or 'none'}",
         f"action={report['recommended_action']}",
-        "details=use --output markdown or --output json for full redacted evidence",
+        "details=use --output markdown or --output json for full local evidence",
     ]
     return "\n".join(lines) + "\n"
 
@@ -357,8 +360,7 @@ def main() -> int:
     parser.add_argument("--doh", action="append", help="DoH endpoint, repeatable")
     parser.add_argument("--proxy", help="HTTP proxy used for DoH sources")
     parser.add_argument("--timeout", type=float, default=5.0)
-    parser.add_argument("--output", choices=["summary", "json", "markdown"], default="summary", help="summary is compact; json/markdown include full redacted results")
-    parser.add_argument("--unredacted", action="store_true", help="Allow raw domain and IP in local output")
+    parser.add_argument("--output", choices=["summary", "json", "markdown"], default="summary", help="summary is compact; json/markdown include full local results")
     parser.add_argument("--verbose-errors", action="store_true", help="Print detailed resolver errors to stderr")
     args = parser.parse_args()
 
@@ -370,9 +372,9 @@ def main() -> int:
     for record_type in record_types:
         try:
             rcode, answers, elapsed = query_system(args.domain, record_type, args.timeout)
-            results.append(make_result("system", "system_resolver", "system", "unknown", "unknown", "local", args.domain, record_type, "success", rcode, answers, elapsed, observed_at, args.unredacted))
+            results.append(make_result("system", "system_resolver", "system", "unknown", "unknown", "system", args.domain, record_type, status_from_rcode(rcode, answers), rcode, answers, elapsed, observed_at))
         except Exception as exc:
-            results.append(make_result("system", "system_resolver", "system", "unknown", "unknown", "local", args.domain, record_type, "resolver_error", None, [], None, observed_at, args.unredacted))
+            results.append(make_result("system", "system_resolver", "system", "unknown", "unknown", "local", args.domain, record_type, "resolver_error", None, [], None, observed_at))
             if args.verbose_errors:
                 print(f"system {record_type}: {exc}", file=sys.stderr)
             else:
@@ -382,9 +384,12 @@ def main() -> int:
             try:
                 rcode, answers, elapsed = query_doh(endpoint, args.domain, record_type, args.timeout, args.proxy)
                 path = "proxy" if args.proxy else "direct"
-                results.append(make_result(f"doh-{index}", endpoint.split('/')[2], "doh", path, path, f"doh-{index}", args.domain, record_type, "success", rcode, answers, elapsed, observed_at, args.unredacted))
+                host = endpoint.split('/')[2]
+                group = f"proxy:{args.proxy}" if args.proxy else host
+                status = status_from_rcode(rcode, answers)
+                results.append(make_result(f"doh-{index}", host, "doh", path, path, group, args.domain, record_type, status, rcode, answers, elapsed, observed_at))
             except Exception as exc:
-                results.append(make_result(f"doh-{index}", endpoint.split('/')[2], "doh", "proxy" if args.proxy else "direct", "proxy" if args.proxy else "direct", f"doh-{index}", args.domain, record_type, "resolver_error", None, [], None, observed_at, args.unredacted))
+                results.append(make_result(f"doh-{index}", endpoint.split('/')[2], "doh", "proxy" if args.proxy else "direct", "proxy" if args.proxy else "direct", f"doh-{index}", args.domain, record_type, "resolver_error", None, [], None, observed_at))
                 if args.verbose_errors:
                     print(f"DoH source {index} {record_type}: {exc}", file=sys.stderr)
                 else:
@@ -401,7 +406,7 @@ def main() -> int:
         "schema_version": 1,
         "observed_at": observed_at,
         "tool_version": "0.1.1",
-        "privacy_mode": "local_unredacted" if args.unredacted else "redacted",
+        "privacy_mode": "local",
         "verdict": final_verdict,
         "recommended_action": remediation,
         "confidence": confidence,

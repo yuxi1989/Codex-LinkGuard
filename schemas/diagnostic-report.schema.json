@@ -29,8 +29,7 @@
     "privacy_mode": {
       "type": "string",
       "enum": [
-        "redacted",
-        "local_unredacted"
+        "local"
       ]
     },
     "verdict": {
@@ -122,9 +121,6 @@
               "unknown"
             ]
           },
-          "target_hash": {
-            "type": "string"
-          },
           "record_type": {
             "type": "string",
             "enum": [
@@ -168,6 +164,9 @@
             ]
           },
           "observed_at": {
+            "type": "string"
+          },
+          "target": {
             "type": "string"
           }
         }

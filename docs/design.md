@@ -4,6 +4,12 @@
 >
 > **项目边界**：仓库提供知识和规则，CLI 只生成检测报告。具体修复由用户授权的 Agent 执行，不读取账号凭据。
 
+## 当前实现状态
+
+仓库当前可直接运行的是 P0 参考实现 `tools/dns_probe.py`，支持系统 DNS 与 DoH 多源单次查询、A/AAAA、完整本机结果、Fake-IP 信号、基础独立路径判断和 summary/Markdown/JSON 输出。
+
+网关专用探测、连续采样调度、TCP/TLS/HTTPS 分层探针、SQLite 历史和常驻 watch 属于 P1-P3 设计，尚未全部实现。文档中的 CLI 命令和模块设计在实现前均属于规划，不应当作现成功能。
+
 ## 1. 项目目标
 
 Codex-LinkGuard 用于回答两个问题：
@@ -114,7 +120,7 @@ thresholds:
 ```json
 {
   "source": "cloudflare",
-  "target_hash": "...",
+  "target": "chatgpt.com",
   "record_type": "A",
   "status": "success",
   "rcode": "NOERROR",
@@ -311,10 +317,10 @@ P2 使用 SQLite 保存短期历史，建议保存：
 - 配置哈希
 - 测试时间
 - 数据源列表
-- 脱敏模式
+- 证据模式
 - 失败层级和原因
 
-默认生成脱敏快照。用户显式开启后才允许保存完整域名和 IP。凭据永远不能写入快照。
+诊断快照保留本机完整网络证据。Token、Cookie、Authorization、API Key 和代理密码永远不能写入快照。
 
 ### 5.10 `watch`
 
@@ -329,41 +335,32 @@ P2 使用 SQLite 保存短期历史，建议保存：
 - 支持进程重启后继续工作
 - 记录计划次数、成功次数和失败次数
 
-## 6. 脱敏规则
+## 6. 本机证据与隐私边界
 
-默认日志和报告不写入：
+LinkGuard 当前面向本机私有诊断，默认保留完整域名、IP、CNAME、TTL、端口和 URL，避免关键信息被截断后影响 DNS 污染判断。报告不得包含：
 
-- 完整域名
-- 完整 URL
-- 完整 IP
-- 端口
 - Token
 - Cookie
 - Authorization
 - API Key
+- 代理密码或登录凭据
 
-默认保留：
+生成的报告、原始日志、抓包和快照必须留在本机，不得直接提交到公开仓库或发送给他人。若未来增加分享功能，应单独实现导出时脱敏，不能把本机诊断模式和分享模式混在一起。
 
-- 域名哈希
-- IP 网段
-- ASN
-- 国家或地区
-- DNS 记录类型
-- HTTP 状态码
-- 错误分类
-- 解析耗时
-
-快照必须明确写入：
+报告使用：
 
 ```json
 {
-  "privacy_mode": "redacted",
-  "contains_raw_domain": false,
-  "contains_raw_ip": false
+  "privacy_mode": "local",
+  "contains_raw_domain": true,
+  "contains_raw_ip": true
 }
 ```
 
-## 7. CLI 设计
+## 7. CLI 设计（规划）
+
+下列命令是 P1-P3 规划，不代表当前仓库已经全部实现。当前可执行的 P0 参考实现是 `tools/dns_probe.py`。
+
 
 ```bash
 codex-linkguard check
@@ -409,7 +406,7 @@ codex-linkguard version
 - 基础分析
 - `check` 和 `bench`
 - JSON 输出
-- 脱敏处理
+- 完整本机证据与凭据排除
 - `tools/dns_probe.py` 离线判定测试
 - 离线 Mock 测试
 
@@ -476,9 +473,9 @@ codex-linkguard version
 
 ### 安全
 
-- 默认日志不含完整域名、URL、端口、IP 或凭据
-- Token、Cookie 和 Authorization 永远不写入文件
-- 快照明确记录脱敏模式
+- 本机报告可以包含完整域名、URL、端口和 IP
+- Token、Cookie、Authorization、API Key 和代理密码永远不写入文件
+- 快照明确记录 `privacy_mode: local`
 - 运行前后不修改系统网络配置
 
 ### 稳定性

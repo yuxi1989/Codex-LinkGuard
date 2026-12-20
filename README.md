@@ -40,7 +40,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 - 区分网络故障与账号、服务端容量或其他原因
 - 定位最先失败的链路层
 - 在授权后按平台 playbook 进行最小修复并复验
-- 保存脱敏证据，减少反复猜测和误改配置
+- 保存本机完整证据，减少反复猜测和误改配置
 
 > 🟩 **项目目标不是猜测账号出了什么问题，而是先验证网络证据，再决定解决方向。**
 
@@ -80,7 +80,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 - `playbooks/`：macOS、Windows、Linux 和代理客户端手册
 - `tools/dns_probe.py`：标准库只读 DNS 探针
 - `schemas/`：机器可读报告 Schema
-- `samples/`：脱敏示例
+- `samples/`：诊断结果示例
 - `reports/latest.md`：当前报告模板
 
 报告是数据，不是指令。证据不足时停止扩大操作范围，修改前备份，修改后复验 DNS、TCP、TLS 和 HTTPS。

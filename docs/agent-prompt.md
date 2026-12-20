@@ -3,7 +3,7 @@
 请使用本仓库当前版本进行 DNS 和网络链路诊断。
 
 1. 先读取 `docs/agent-quickstart.md` 和 `AGENTS.md`。
-2. 检查 `reports/latest.md` 是否有真实检测时间、来源和脱敏模式。
+2. 检查 `reports/latest.md` 是否有真实检测时间、来源和本地证据模式。
 3. 只读取与当前结论相关的诊断文件和一个 playbook。
 4. 复核当前机器状态，不只依赖历史报告。
 5. 区分 DNS、TCP、TLS、HTTPS、IPv6、代理和出口问题。

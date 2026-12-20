@@ -10,7 +10,7 @@
 - 知识库版本：
 - 报告来源：
 - DNS 源独立性说明：
-- 脱敏模式：
+- 证据模式：local（本机完整诊断）
 - 网络环境说明：
 
 ## 最终判断
@@ -54,4 +54,4 @@
 
 ## 安全声明
 
-本报告不得包含 Token、Cookie、Authorization、API Key 或其他凭据。默认不写入完整域名、完整 IP、端口和完整 URL。
+本报告可以包含本机完整域名、IP、端口和 URL。不得包含 Token、Cookie、Authorization、API Key、代理密码或其他凭据。

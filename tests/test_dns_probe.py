@@ -18,7 +18,7 @@ def result(source, operator, record_type, answers, status="success"):
         path="direct",
         direct_or_proxy="direct",
         source_group=source,
-        target_hash="target",
+        target="target",
         record_type=record_type,
         status=status,
         rcode="NOERROR" if status == "success" else None,
@@ -68,6 +68,36 @@ class VerdictTests(unittest.TestCase):
         summary = dns_probe.render_summary(report)
         self.assertIn("verdict=clean", summary)
         self.assertNotIn("203.0.113.x", summary)
+
+    def test_shared_proxy_route_is_not_independent(self):
+        results = [
+            result("a", "cloudflare", "A", ["1.2.3.4"]),
+            result("b", "google", "A", ["1.2.3.4"]),
+        ]
+        for item in results:
+            item.source_group = "proxy:http://127.0.0.1:7897"
+            item.path = "proxy"
+            item.direct_or_proxy = "proxy"
+        verdict, _, _ = dns_probe.verdict(results)
+        self.assertEqual(verdict, "insufficient_evidence")
+
+    def test_servfail_is_not_clean(self):
+        results = [
+            result("a", "resolver-a", "A", [], status="servfail"),
+            result("b", "resolver-b", "A", [], status="servfail"),
+        ]
+        verdict, _, _ = dns_probe.verdict(results)
+        self.assertEqual(verdict, "insufficient_evidence")
+
+    def test_same_operator_and_proxy_path_are_not_independent(self):
+        results = [
+            result("a", "same", "A", ["1.2.3.4"]),
+            result("b", "same", "A", ["1.2.3.4"]),
+        ]
+        for item in results:
+            item.source_group = "same"
+        verdict, _, _ = dns_probe.verdict(results)
+        self.assertEqual(verdict, "insufficient_evidence")
 
     def test_one_source_is_insufficient(self):
         verdict, _, _ = dns_probe.verdict([
