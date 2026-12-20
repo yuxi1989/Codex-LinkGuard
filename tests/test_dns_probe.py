@@ -54,6 +54,13 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(verdict, "answer_mismatch")
         self.assertIn("pollution_not_proven", reasons)
 
+    def test_history_aggregate_detects_drift(self):
+        from tools.history_probe import aggregate
+        result = aggregate([{"verdict": "clean", "confidence": 0.8, "observed_at": "a"}, {"verdict": "answer_mismatch", "confidence": 0.4, "observed_at": "b"}])
+        self.assertTrue(result["drift_detected"])
+        self.assertFalse(result["stable"])
+        self.assertEqual(result["sample_count"], 2)
+
     def test_websocket_is_a_separate_layer(self):
         from tools.link_probe import stage
         result = stage("websocket", "handshake_error", 2.5, status_code=200, path="proxy")

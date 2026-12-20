@@ -29,6 +29,14 @@ Generated reports can contain full local domains, IPs, CNAMEs and TTLs. Keep the
 
 The tool can identify clean agreement, insufficient evidence, answer mismatch, resolver errors and local Fake-IP signals. With `--link-probe`, it also records TCP, TLS, HTTPS, and WebSocket handshake stages. In proxy mode, HTTPS uses the explicit proxy; TCP/TLS remain direct observations unless a future CONNECT probe is enabled. Reports also include local proxy, environment proxy, Clash/Mihomo process, TUN interface, configured DNS server queries, observed DoH path evidence, and a direct/proxy public egress observation. The path collector never writes proxy credentials. They do not prove the remote proxy node or a gateway's upstream DoH transport. It does not automatically label an answer mismatch as DNS pollution. Repeated samples, independent paths, Clash/TUN checks, hosts checks, and TCP/TLS verification remain necessary.
 
+## Repeated sampling and history
+
+P2 repeated sampling stores complete local reports in SQLite and can write a standalone snapshot:
+
+    python3 tools/history_probe.py --domain chatgpt.com --symptom network_retry --samples 3 --link-probe --proxy http://127.0.0.1:7897 --state state/linkguard.sqlite --snapshot reports/snapshot.json
+
+The history command does not retry a failed sample. It schedules separate samples and records verdict drift. Keep the SQLite file and snapshot private.
+
 ## Local tests
 
 Run the offline verdict tests without making network requests:
