@@ -90,4 +90,11 @@ DNS 结果基本正常，但 TCP、TLS 或 HTTPS 失败时，应使用该分类�
 
 Agent 不得把 answer_mismatch、NXDOMAIN、Fake-IP 命中或单次超时直接写成“DNS 污染”。
 
+Agent 还必须区分“解析结果”和“解析路径”：
+
+- 系统 DNS 与 DoH 结果一致，不证明请求经过代理节点。
+- 网关 DNS 返回正常，不证明网关内部使用 DoH。
+- Clash/VPN 的界面设置不等于内核实际生效配置。
+- 判断代理或 DoH 路径必须检查系统代理、TUN、DNS 劫持、内核配置、连接目标或日志。
+
 Agent 必须先复核当前机器状态，并在修复后重新采样。

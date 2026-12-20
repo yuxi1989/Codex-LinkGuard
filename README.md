@@ -46,7 +46,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 
 ## 给 Agent 的一句话提示词
 
-> 请使用 Codex-LinkGuard 先以只读方式检查当前 DNS 是否存在污染或本地接管，区分 DNS 与其他链路问题，证据不足时不要下结论；只有在我明确授权后，才按对应 playbook 进行最小修复并复验。
+> 请使用 Codex-LinkGuard 先以只读方式检查当前 DNS 是否存在污染、本地接管或 Fake-IP，主动检查 Clash、VPN、TUN、系统代理、DNS 劫持和实际解析路径，区分 DNS、代理与其他链路问题；不要仅凭 DNS 结果推断请求是否经过代理节点或网关是否使用 DoH；证据不足时不要下结论，只有在我明确授权后，才按对应 playbook 进行最小修复并复验。
 
 ## Agent 使用入口
 
