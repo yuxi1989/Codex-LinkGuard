@@ -71,22 +71,11 @@ Codex-LinkGuard 用来帮助使用者判断：
 - 不把单次解析差异直接判定为 DNS 污染
 - 不承诺消除真实的服务端容量限制或账号问题
 
-## 最短使用方式
+## Agent 使用入口
 
-先运行紧凑摘要，适合交给 Agent，减少上下文消耗：
+本仓库面向 Agent 使用。Agent 应先读取 [docs/agent-quickstart.md](docs/agent-quickstart.md) 和 [AGENTS.md](AGENTS.md)，再根据当前证据选择诊断规则、探针和平台 playbook。
 
-```bash
-python3 tools/dns_probe.py --domain chatgpt.com --output summary
-```
-
-需要地址、TTL、CNAME 和传输细节时再运行：
-
-```bash
-python3 tools/dns_probe.py --domain chatgpt.com --output markdown
-python3 tools/dns_probe.py --domain chatgpt.com --output json
-```
-
-摘要中的 `recommended_action` 只提供建议，不会自动执行修改。
+命令行参数、摘要输出和详细取证方式集中维护在 Agent 文档中，README 首页不展示操作命令。
 
 ## Agent 读取顺序
 
