@@ -81,6 +81,9 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 - `diagnosis/`：判定规则和解决路径
 - `playbooks/`：macOS、Windows、Linux 和代理客户端手册
 - `tools/dns_probe.py`：标准库只读 DNS 探针
+- `tools/path_probe.py`：代理、TUN、网关 DNS 和出口路径证据
+- `tools/link_probe.py`：TCP、TLS、HTTPS、WebSocket 分层探针
+- `tools/history_probe.py`：连续采样、SQLite 历史和诊断快照
 - `tools/path_probe.py`：系统代理、环境代理、Clash/Mihomo、TUN 和 DoH 路径证据采集
 - `schemas/`：机器可读报告 Schema
 - `samples/`：诊断结果示例

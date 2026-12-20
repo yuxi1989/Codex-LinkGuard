@@ -6,9 +6,9 @@
 
 ## 当前实现状态
 
-仓库当前可直接运行的是 P0 参考实现 `tools/dns_probe.py`，支持系统 DNS 与 DoH 多源单次查询、A/AAAA、完整本机结果、Fake-IP 信号、基础独立路径判断和 summary/Markdown/JSON 输出。
+当前仓库提供四个可直接运行的 P0-P2 工具：`tools/dns_probe.py`、`tools/path_probe.py`、`tools/link_probe.py` 和 `tools/history_probe.py`。它们分别覆盖 DNS 多源查询、代理/TUN/DoH 路径证据、TCP/TLS/HTTPS/WebSocket 分层探测，以及连续采样、SQLite 历史和 JSON 快照。
 
-网关专用探测、连接出口确认、TCP/TLS/HTTPS/WebSocket 分层探针、连续采样、SQLite 历史和诊断快照属于 P1/P2 能力。常驻 watch、后台告警调度和扩展机制不在本项目范围内。文档中的 CLI 命令和模块设计在实现前均属于规划，不应当作现成功能。
+P1/P2 仍有未实现的增强项，详见 `docs/implementation-status.md`。常驻 watch、后台告警调度和扩展机制不在本项目范围内。文档中的统一 CLI 命令是未来整合规划，不应当作当前命令。
 
 ## 1. 项目目标
 
@@ -26,7 +26,7 @@ Codex-LinkGuard 用于回答两个问题：
 ## 2. 项目形态
 
 - 项目名：`Codex-LinkGuard`
-- CLI 命令：`codex-linkguard`
+- 当前命令：分别运行 `tools/*.py`；统一 `codex-linkguard` CLI 仍是规划项
 - 形式：Markdown 知识库，附带一个 Python 标准库只读 DNS 探针
 - `tools/dns_probe.py` 是 P0 参考实现，负责一次性多源 A/AAAA 对比，不修改系统网络配置
 - 默认运行方式：手动检查
@@ -359,7 +359,7 @@ LinkGuard 当前面向本机私有诊断，默认保留完整域名、IP、CNAME
 
 ## 7. CLI 设计（规划）
 
-下列命令中只有与 P0/P1/P2 对应的能力逐步实现，常驻 `watch` 命令明确不在范围内。当前可执行的 P0 参考实现是 `tools/dns_probe.py`。
+下列命令中只有与 P0/P1/P2 对应的能力逐步实现，常驻 `watch` 命令明确不在范围内。当前可执行的是 `tools/dns_probe.py`、`tools/path_probe.py`、`tools/link_probe.py` 和 `tools/history_probe.py`。
 
 
 ```bash
