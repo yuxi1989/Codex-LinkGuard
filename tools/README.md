@@ -27,7 +27,7 @@ Generated reports can contain full local domains, IPs, CNAMEs and TTLs. Keep the
 
 ## Interpretation
 
-The tool can identify clean agreement, insufficient evidence, answer mismatch, resolver errors and local Fake-IP signals. It does not automatically label an answer mismatch as DNS pollution. Repeated samples, independent paths, Clash/TUN checks, hosts checks, and TCP/TLS verification remain necessary.
+The tool can identify clean agreement, insufficient evidence, answer mismatch, resolver errors and local Fake-IP signals. Reports also include local proxy, environment proxy, Clash/Mihomo process, TUN interface, and observed DoH path evidence. The path collector never writes proxy credentials. They do not prove the remote proxy node or a gateway's upstream DoH transport. It does not automatically label an answer mismatch as DNS pollution. Repeated samples, independent paths, Clash/TUN checks, hosts checks, and TCP/TLS verification remain necessary.
 
 ## Local tests
 

@@ -14,6 +14,11 @@ import struct
 import sys
 import time
 import urllib.request
+
+try:
+    from path_probe import collect_path_evidence
+except ModuleNotFoundError:
+    from tools.path_probe import collect_path_evidence
 from dataclasses import dataclass, asdict
 from typing import Any
 
@@ -454,6 +459,12 @@ def main() -> int:
         "confirmed_facts": [],
         "uncertainties": ["This probe does not prove GFW pollution without repeated independent samples and exclusion checks."],
     }
+    successful_doh = any(item.transport == "doh" and item.status == "success" for item in results)
+    report["path_evidence"] = collect_path_evidence(
+        probe_path="proxy" if args.proxy else "direct",
+        transport="doh",
+        doh_success=successful_doh,
+    )
     if args.output == "json":
         output = json.dumps(report, ensure_ascii=False, indent=2)
     elif args.output == "markdown":

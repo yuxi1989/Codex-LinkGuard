@@ -54,6 +54,10 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(verdict, "answer_mismatch")
         self.assertIn("pollution_not_proven", reasons)
 
+    def test_path_evidence_does_not_include_proxy_credentials(self):
+        from tools.path_probe import safe_proxy_url
+        self.assertEqual(safe_proxy_url("http://user:secret@127.0.0.1:7897"), "http://127.0.0.1:7897")
+
     def test_symptom_plan_prioritizes_layers(self):
         self.assertEqual(dns_probe.symptom_plan("network_retry")[:2], ["dns", "proxy"])
         self.assertIn("account_or_service_boundary", dns_probe.symptom_plan("model_busy"))

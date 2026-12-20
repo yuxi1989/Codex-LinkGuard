@@ -41,4 +41,4 @@ python3 tools/dns_probe.py --domain chatgpt.com --output markdown
 - 需要修复时，只读取当前系统对应的一个 playbook。
 - 单次差异不能写成 DNS 污染，连续三次且有独立源后才可进入 `suspected_pollution`。
 - 结果与 DoH 一致不等于经过代理节点，网关返回结果也不等于网关使用 DoH。
-- 需要判断路径时，必须检查 Clash/VPN 版本、内核配置、系统代理、TUN、DNS 劫持和实际连接。
+- 需要判断路径时，必须检查 Clash/VPN 版本、内核配置、系统代理、TUN、DNS 劫持和实际连接；探针报告中的 `path_evidence` 记录本机可观察证据。

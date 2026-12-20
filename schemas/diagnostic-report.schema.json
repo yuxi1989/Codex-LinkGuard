@@ -231,6 +231,59 @@
       "items": {
         "type": "string"
       }
+    },
+    "path_evidence": {
+      "type": "object",
+      "required": [
+        "probe_path",
+        "probe_transport",
+        "doh_request_observed",
+        "doh_path_evidence",
+        "node_path_verified",
+        "gateway_upstream_doh_verified",
+        "evidence_limit"
+      ],
+      "properties": {
+        "system_proxy": {
+          "type": "object"
+        },
+        "environment_proxy": {
+          "type": "object"
+        },
+        "proxy_clients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tun_interfaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "probe_path": {
+          "type": "string"
+        },
+        "probe_transport": {
+          "type": "string"
+        },
+        "doh_request_observed": {
+          "type": "boolean"
+        },
+        "doh_path_evidence": {
+          "type": "string"
+        },
+        "node_path_verified": {
+          "type": "boolean"
+        },
+        "gateway_upstream_doh_verified": {
+          "type": "boolean"
+        },
+        "evidence_limit": {
+          "type": "string"
+        }
+      }
     }
   }
 }
