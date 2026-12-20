@@ -17,8 +17,10 @@ import urllib.request
 
 try:
     from path_probe import collect_path_evidence, dns_servers, observe_egress
+    from link_probe import probe_link
 except ModuleNotFoundError:
     from tools.path_probe import collect_path_evidence, dns_servers, observe_egress
+    from tools.link_probe import probe_link
 from dataclasses import dataclass, asdict
 from typing import Any
 
@@ -419,6 +421,7 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=5.0)
     parser.add_argument("--output", choices=["summary", "json", "markdown"], default="summary", help="summary is compact; json/markdown include full local results")
     parser.add_argument("--verbose-errors", action="store_true", help="Print detailed resolver errors to stderr")
+    parser.add_argument("--link-probe", action="store_true", help="Run TCP/TLS/HTTPS layers after DNS")
     args = parser.parse_args()
 
     record_types = args.record_types or ["A", "AAAA"]
@@ -488,6 +491,7 @@ def main() -> int:
         "uncertainties": ["This probe does not prove GFW pollution without repeated independent samples and exclusion checks."],
     }
     successful_doh = any(item.transport == "doh" and item.status == "success" for item in results)
+    report["link_results"] = probe_link(args.domain, args.timeout, args.proxy) if args.link_probe else []
     report["path_evidence"] = collect_path_evidence(
         probe_path="proxy" if args.proxy else "direct",
         transport="doh",

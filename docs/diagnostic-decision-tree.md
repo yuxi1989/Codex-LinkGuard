@@ -34,3 +34,4 @@ Fake-IP
 - 系统 DNS 与 DoH 答案一致，只能说明结果一致，不能证明请求经过代理节点。
 - 网关 DNS 返回正常，不能证明网关内部使用 DoH。
 - `evidence_level=observed` 表示工具直接观察到，`inferred` 表示推断，`unknown` 表示缺少路径证据。
+- `--link-probe` 的 HTTPS 阶段可以走显式代理，TCP/TLS 阶段当前是直连观察，不能把两者合并为同一条代理链路。

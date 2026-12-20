@@ -54,6 +54,13 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(verdict, "answer_mismatch")
         self.assertIn("pollution_not_proven", reasons)
 
+    def test_link_probe_stage_shape(self):
+        from tools.link_probe import stage
+        result = stage("tcp", "success", 1.25, address="127.0.0.1")
+        self.assertEqual(result["layer"], "tcp")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["address"], "127.0.0.1")
+
     def test_path_evidence_does_not_include_proxy_credentials(self):
         from tools.path_probe import safe_proxy_url
         self.assertEqual(safe_proxy_url("http://user:secret@127.0.0.1:7897"), "http://127.0.0.1:7897")

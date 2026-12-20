@@ -26,9 +26,15 @@
 - DNS 劫持的跨平台运行时证据
 - 告警和报告汇聚
 
-## P2 设计中
+## P2 部分实现
 
-- TCP、TLS、HTTPS、WebSocket 分层探针
+- TCP、TLS、HTTPS 分层探针
+- 直连和显式 HTTP 代理的 HTTPS 观察
+- 分层状态、耗时、HTTP 状态码和错误类型写入报告
+
+## P2 仍在设计中
+
+- WebSocket 分层探针
 - 连续采样和漂移判断
 - SQLite 历史与诊断快照
 - 端到端首个失败层定位

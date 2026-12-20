@@ -197,7 +197,49 @@
     "link_results": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "layer",
+          "status",
+          "elapsed_ms"
+        ],
+        "properties": {
+          "layer": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "tls",
+              "https"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "elapsed_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "integer"
+          },
+          "error_type": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
       }
     },
     "confirmed_facts": {
