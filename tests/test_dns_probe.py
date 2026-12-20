@@ -54,6 +54,13 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(verdict, "answer_mismatch")
         self.assertIn("pollution_not_proven", reasons)
 
+    def test_websocket_is_a_separate_layer(self):
+        from tools.link_probe import stage
+        result = stage("websocket", "handshake_error", 2.5, status_code=200, path="proxy")
+        self.assertEqual(result["layer"], "websocket")
+        self.assertEqual(result["status"], "handshake_error")
+        self.assertEqual(result["status_code"], 200)
+
     def test_link_probe_stage_shape(self):
         from tools.link_probe import stage
         result = stage("tcp", "success", 1.25, address="127.0.0.1")

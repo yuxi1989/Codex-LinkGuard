@@ -209,7 +209,8 @@
             "enum": [
               "tcp",
               "tls",
-              "https"
+              "https",
+              "websocket"
             ]
           },
           "status": {

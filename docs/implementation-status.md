@@ -28,8 +28,8 @@
 
 ## P2 部分实现
 
-- TCP、TLS、HTTPS 分层探针
-- 直连和显式 HTTP 代理的 HTTPS 观察
+- TCP、TLS、HTTPS、WebSocket 分层探针
+- 直连和显式 HTTP 代理的 HTTPS/WebSocket 观察
 - 分层状态、耗时、HTTP 状态码和错误类型写入报告
 
 ## P2 仍在设计中

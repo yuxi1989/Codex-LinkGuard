@@ -27,7 +27,7 @@ Generated reports can contain full local domains, IPs, CNAMEs and TTLs. Keep the
 
 ## Interpretation
 
-The tool can identify clean agreement, insufficient evidence, answer mismatch, resolver errors and local Fake-IP signals. With `--link-probe`, it also records TCP, TLS, and HTTPS stages. In proxy mode, HTTPS uses the explicit proxy; TCP/TLS remain direct observations unless a future CONNECT probe is enabled. Reports also include local proxy, environment proxy, Clash/Mihomo process, TUN interface, configured DNS server queries, observed DoH path evidence, and a direct/proxy public egress observation. The path collector never writes proxy credentials. They do not prove the remote proxy node or a gateway's upstream DoH transport. It does not automatically label an answer mismatch as DNS pollution. Repeated samples, independent paths, Clash/TUN checks, hosts checks, and TCP/TLS verification remain necessary.
+The tool can identify clean agreement, insufficient evidence, answer mismatch, resolver errors and local Fake-IP signals. With `--link-probe`, it also records TCP, TLS, HTTPS, and WebSocket handshake stages. In proxy mode, HTTPS uses the explicit proxy; TCP/TLS remain direct observations unless a future CONNECT probe is enabled. Reports also include local proxy, environment proxy, Clash/Mihomo process, TUN interface, configured DNS server queries, observed DoH path evidence, and a direct/proxy public egress observation. The path collector never writes proxy credentials. They do not prove the remote proxy node or a gateway's upstream DoH transport. It does not automatically label an answer mismatch as DNS pollution. Repeated samples, independent paths, Clash/TUN checks, hosts checks, and TCP/TLS verification remain necessary.
 
 ## Local tests
 
