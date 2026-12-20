@@ -9,6 +9,7 @@
     "privacy_mode",
     "verdict",
     "confidence",
+    "recommended_action",
     "dns_results"
   ],
   "properties": {
@@ -90,7 +91,8 @@
               "tcp53",
               "doh",
               "dot",
-              "unknown"
+              "unknown",
+              "system"
             ]
           },
           "path": {
@@ -188,6 +190,9 @@
       "items": {
         "type": "string"
       }
+    },
+    "recommended_action": {
+      "type": "string"
     }
   }
 }

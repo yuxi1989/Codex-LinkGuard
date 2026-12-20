@@ -12,3 +12,23 @@ reports/raw/
 # Runtime data
 *.sqlite
 *.db
+
+# Generated and local-only artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.pcap
+*.pcapng
+reports/generated/
+reports/archive/
+reports/snapshots/
+reports/raw/
+state/
+data/
+.cache/
+.tmp/
+.DS_Store

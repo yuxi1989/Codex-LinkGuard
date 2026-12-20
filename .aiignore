@@ -1,0 +1,45 @@
+# Do not load generated, historical, or machine-specific data by default
+.git/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+target/
+dist/
+build/
+
+# Runtime evidence can be large and may contain sensitive network details
+reports/*.json
+reports/*.log
+reports/raw/
+reports/snapshots/
+reports/generated/
+reports/archive/
+state/
+data/
+*.sqlite
+*.sqlite3
+*.db
+*.pcap
+*.pcapng
+
+# Local configuration and secrets
+.env
+.env.*
+*.local.yaml
+*.local.yml
+
+# Stable context to keep available for Agent tasks
+!AGENTS.md
+!README.md
+!docs/design.md
+!docs/agent-context.md
+!diagnosis/
+!playbooks/
+!prompts/
+!schemas/
+!samples/
+!tools/
+!tests/
+!kb.yml
+!llms.txt

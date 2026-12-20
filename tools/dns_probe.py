@@ -263,6 +263,18 @@ def make_result(
 
 
 def verdict(results: list[Result]) -> tuple[str, float, list[str]]:
+    # Fake-IP ranges are a local interception signal. They do not by themselves
+    # prove upstream pollution, so the verdict remains a suspected local state.
+    for item in results:
+        if item.status != "success":
+            continue
+        if any(answer.startswith("198.18.") for answer in item.answers):
+            return "fake_ip_suspected", 0.90, [
+                "answer_in_configured_fake_ip_range",
+                "local_interception_possible",
+                "pollution_not_proven",
+            ]
+
     by_type: dict[str, list[Result]] = {}
     for item in results:
         if item.status == "success":
@@ -315,6 +327,29 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_summary(report: dict[str, Any]) -> str:
+    """Render the minimum evidence needed for an Agent decision.
+
+    Full DNS answers remain available in JSON/Markdown modes. Summary mode
+    avoids repeating addresses and resolver details in chat context.
+    """
+    statuses: dict[str, int] = {}
+    sources: set[str] = set()
+    for item in report["dns_results"]:
+        sources.add(item["source_id"])
+        statuses[item["status"]] = statuses.get(item["status"], 0) + 1
+    status_text = ", ".join(f"{key}={value}" for key, value in sorted(statuses.items())) or "none"
+    lines = [
+        f"verdict={report['verdict']}",
+        f"confidence={report['confidence']}",
+        f"sources={len(sources)} results={len(report['dns_results'])} statuses={status_text}",
+        f"reasons={','.join(report['reason_codes']) or 'none'}",
+        f"action={report['recommended_action']}",
+        "details=use --output markdown or --output json for full redacted evidence",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Read-only multi-source DNS probe")
     parser.add_argument("--domain", required=True)
@@ -322,8 +357,9 @@ def main() -> int:
     parser.add_argument("--doh", action="append", help="DoH endpoint, repeatable")
     parser.add_argument("--proxy", help="HTTP proxy used for DoH sources")
     parser.add_argument("--timeout", type=float, default=5.0)
-    parser.add_argument("--output", choices=["json", "markdown"], default="markdown")
+    parser.add_argument("--output", choices=["summary", "json", "markdown"], default="summary", help="summary is compact; json/markdown include full redacted results")
     parser.add_argument("--unredacted", action="store_true", help="Allow raw domain and IP in local output")
+    parser.add_argument("--verbose-errors", action="store_true", help="Print detailed resolver errors to stderr")
     args = parser.parse_args()
 
     record_types = args.record_types or ["A", "AAAA"]
@@ -337,7 +373,10 @@ def main() -> int:
             results.append(make_result("system", "system_resolver", "system", "unknown", "unknown", "local", args.domain, record_type, "success", rcode, answers, elapsed, observed_at, args.unredacted))
         except Exception as exc:
             results.append(make_result("system", "system_resolver", "system", "unknown", "unknown", "local", args.domain, record_type, "resolver_error", None, [], None, observed_at, args.unredacted))
-            print(f"system {record_type}: {exc}", file=sys.stderr)
+            if args.verbose_errors:
+                print(f"system {record_type}: {exc}", file=sys.stderr)
+            else:
+                print(f"system {record_type}: resolver_error", file=sys.stderr)
 
         for index, endpoint in enumerate(endpoints, start=1):
             try:
@@ -346,22 +385,37 @@ def main() -> int:
                 results.append(make_result(f"doh-{index}", endpoint.split('/')[2], "doh", path, path, f"doh-{index}", args.domain, record_type, "success", rcode, answers, elapsed, observed_at, args.unredacted))
             except Exception as exc:
                 results.append(make_result(f"doh-{index}", endpoint.split('/')[2], "doh", "proxy" if args.proxy else "direct", "proxy" if args.proxy else "direct", f"doh-{index}", args.domain, record_type, "resolver_error", None, [], None, observed_at, args.unredacted))
-                print(f"{endpoint} {record_type}: {exc}", file=sys.stderr)
+                if args.verbose_errors:
+                    print(f"DoH source {index} {record_type}: {exc}", file=sys.stderr)
+                else:
+                    print(f"DoH source {index} {record_type}: resolver_error", file=sys.stderr)
 
     final_verdict, confidence, reasons = verdict(results)
+    remediation = {
+        "clean": "继续观察，不修改 DNS。",
+        "answer_mismatch": "先排除 CDN、IPv4/IPv6、代理路径和缓存，再连续采样。",
+        "fake_ip_suspected": "检查 Clash/代理的 Fake-IP、TUN 和 DNS 劫持状态，不要把地址写入 hosts。",
+        "insufficient_evidence": "增加独立 DNS 源和连续采样，暂不修改系统配置。",
+    }.get(final_verdict, "检查对应诊断手册，获得授权前不修改网络配置。")
     report = {
         "schema_version": 1,
         "observed_at": observed_at,
-        "tool_version": "0.1.0",
+        "tool_version": "0.1.1",
         "privacy_mode": "local_unredacted" if args.unredacted else "redacted",
         "verdict": final_verdict,
+        "recommended_action": remediation,
         "confidence": confidence,
         "reason_codes": reasons,
         "dns_results": [asdict(item) for item in results],
         "confirmed_facts": [],
         "uncertainties": ["This probe does not prove GFW pollution without repeated independent samples and exclusion checks."],
     }
-    output = json.dumps(report, ensure_ascii=False, indent=2) if args.output == "json" else render_markdown(report)
+    if args.output == "json":
+        output = json.dumps(report, ensure_ascii=False, indent=2)
+    elif args.output == "markdown":
+        output = render_markdown(report)
+    else:
+        output = render_summary(report)
     print(output)
     return 0 if final_verdict == "clean" else 4 if final_verdict == "insufficient_evidence" else 1
 

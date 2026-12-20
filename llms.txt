@@ -10,11 +10,12 @@ It does not directly change the user's computer. An authorized Agent reads the r
 
 ## Start here
 
-1. Read [AGENTS.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/AGENTS.md).
-2. Read [reports/latest.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/reports/latest.md).
-3. Read [diagnosis/network-basics.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/diagnosis/network-basics.md).
-4. Select a relevant playbook under [playbooks](https://github.com/yuxi1989/Codex-LinkGuard/tree/main/playbooks).
-5. Use the bilingual repair prompt in [README.md](https://github.com/yuxi1989/Codex-LinkGuard#%E5%8F%91%E7%BB%99-agent-%E7%9A%84%E6%8F%90%E7%A4%BA%E8%AF%8D).
+1. Read [docs/agent-quickstart.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/agent-quickstart.md).
+2. Read [AGENTS.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/AGENTS.md).
+3. Read [reports/latest.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/reports/latest.md).
+4. Read [diagnosis/network-basics.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/diagnosis/network-basics.md).
+5. Select a relevant playbook under [playbooks](https://github.com/yuxi1989/Codex-LinkGuard/tree/main/playbooks).
+6. Use [docs/agent-prompt.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/agent-prompt.md) when a copyable task prompt is needed.
 
 ## Background
 

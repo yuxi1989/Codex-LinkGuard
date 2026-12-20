@@ -48,6 +48,27 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(verdict, "answer_mismatch")
         self.assertIn("pollution_not_proven", reasons)
 
+    def test_fake_ip_is_local_interception_signal(self):
+        verdict, confidence, reasons = dns_probe.verdict([
+            result("a", "resolver-a", "A", ["198.18.0.x"]),
+            result("b", "resolver-b", "A", ["198.18.0.x"]),
+        ])
+        self.assertEqual(verdict, "fake_ip_suspected")
+        self.assertGreaterEqual(confidence, 0.9)
+        self.assertIn("pollution_not_proven", reasons)
+
+    def test_summary_omits_addresses(self):
+        report = {
+            "verdict": "clean",
+            "confidence": 0.8,
+            "reason_codes": ["independent_sources_agree"],
+            "recommended_action": "继续观察，不修改 DNS。",
+            "dns_results": [{"source_id": "a", "status": "success", "answers": ["203.0.113.x"]}],
+        }
+        summary = dns_probe.render_summary(report)
+        self.assertIn("verdict=clean", summary)
+        self.assertNotIn("203.0.113.x", summary)
+
     def test_one_source_is_insufficient(self):
         verdict, _, _ = dns_probe.verdict([
             result("a", "resolver-a", "A", ["1.2.3.x"]),
