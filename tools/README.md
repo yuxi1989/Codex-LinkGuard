@@ -12,7 +12,7 @@ This directory contains the executable P0 probe. It performs one sampling run, k
 
 The default output is a compact summary for Agent context:
 
-    python3 tools/dns_probe.py --domain chatgpt.com --output summary
+    python3 tools/dns_probe.py --domain chatgpt.com --symptom network_retry --output summary
 
 Use Markdown or JSON when detailed local evidence is needed:
 

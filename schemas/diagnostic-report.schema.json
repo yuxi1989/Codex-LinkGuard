@@ -10,7 +10,9 @@
     "verdict",
     "confidence",
     "recommended_action",
-    "dns_results"
+    "dns_results",
+    "symptom",
+    "next_layers"
   ],
   "properties": {
     "schema_version": {
@@ -168,6 +170,26 @@
           },
           "target": {
             "type": "string"
+          },
+          "resolution_path": {
+            "type": "string"
+          },
+          "transport_verified": {
+            "type": "boolean"
+          },
+          "proxy_verified": {
+            "type": "boolean"
+          },
+          "doh_verified": {
+            "type": "boolean"
+          },
+          "evidence_level": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred",
+              "unknown"
+            ]
           }
         }
       }
@@ -192,6 +214,23 @@
     },
     "recommended_action": {
       "type": "string"
+    },
+    "symptom": {
+      "type": "string",
+      "enum": [
+        "model_busy",
+        "network_retry",
+        "request_timeout",
+        "connection_failed",
+        "account_suspicion",
+        "unspecified"
+      ]
+    },
+    "next_layers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }

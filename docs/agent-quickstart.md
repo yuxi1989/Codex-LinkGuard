@@ -27,9 +27,10 @@ python3 tools/dns_probe.py --domain chatgpt.com --output markdown
 ## 只读取必要文件
 
 1. `AGENTS.md`
-2. `reports/latest.md`，检测时间为空则跳过状态判断
-3. `diagnosis/dns-verdict.md`
-4. 与结论对应的 `diagnosis/remediation.md` 或一个 playbook
+2. `docs/diagnostic-decision-tree.md`
+3. `reports/latest.md`，检测时间为空则跳过状态判断
+4. `diagnosis/dns-verdict.md`
+5. 与结论对应的 `diagnosis/remediation.md` 或一个 playbook
 
 不要默认读取完整历史报告、原始抓包、SQLite、全部 playbooks 或完整 JSON 结果。
 

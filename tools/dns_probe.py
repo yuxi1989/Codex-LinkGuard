@@ -49,6 +49,11 @@ class Result:
     ttl: int | None
     elapsed_ms: float | None
     observed_at: str
+    resolution_path: str = "unknown"
+    transport_verified: bool = False
+    proxy_verified: bool = False
+    doh_verified: bool = False
+    evidence_level: str = "observed"
 
 
 def encode_qname(domain: str) -> bytes:
@@ -253,6 +258,11 @@ def make_result(
         ttl=min(ttls) if ttls else None,
         elapsed_ms=round(elapsed_ms, 2) if elapsed_ms is not None else None,
         observed_at=observed_at,
+        resolution_path=path,
+        transport_verified=(status == "success"),
+        proxy_verified=(direct_or_proxy == "proxy"),
+        doh_verified=(transport == "doh" and status == "success"),
+        evidence_level="observed",
     )
 
 
@@ -339,6 +349,21 @@ def source_is_independent(items: list[Result]) -> bool:
 
 
 
+SYMPTOM_PLANS: dict[str, list[str]] = {
+    "model_busy": ["dns", "tcp", "tls", "https", "account_or_service_boundary"],
+    "network_retry": ["dns", "proxy", "tcp", "tls", "https"],
+    "request_timeout": ["dns", "proxy", "tcp", "tls"],
+    "connection_failed": ["dns", "proxy", "tcp", "tls"],
+    "account_suspicion": ["dns", "proxy", "tcp", "tls", "https", "account_or_service_boundary"],
+    "unspecified": ["dns", "proxy", "tcp", "tls", "https"],
+}
+
+
+def symptom_plan(symptom: str) -> list[str]:
+    return SYMPTOM_PLANS.get(symptom, SYMPTOM_PLANS["unspecified"])
+
+
+
 def render_summary(report: dict[str, Any]) -> str:
     """Render the minimum evidence needed for an Agent decision.
 
@@ -352,6 +377,8 @@ def render_summary(report: dict[str, Any]) -> str:
         statuses[item["status"]] = statuses.get(item["status"], 0) + 1
     status_text = ", ".join(f"{key}={value}" for key, value in sorted(statuses.items())) or "none"
     lines = [
+        f"symptom={report.get('symptom', 'unspecified')}",
+        f"next_layers={','.join(report.get('next_layers', []))}",
         f"verdict={report['verdict']}",
         f"confidence={report['confidence']}",
         f"sources={len(sources)} results={len(report['dns_results'])} statuses={status_text}",
@@ -365,6 +392,7 @@ def render_summary(report: dict[str, Any]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Read-only multi-source DNS probe")
     parser.add_argument("--domain", required=True)
+    parser.add_argument("--symptom", choices=sorted(SYMPTOM_PLANS), default="unspecified", help="Observed user symptom")
     parser.add_argument("--record-type", choices=["A", "AAAA"], action="append", dest="record_types")
     parser.add_argument("--doh", action="append", help="DoH endpoint, repeatable")
     parser.add_argument("--proxy", help="HTTP proxy used for DoH sources")
@@ -416,6 +444,8 @@ def main() -> int:
         "observed_at": observed_at,
         "tool_version": "0.1.1",
         "privacy_mode": "local",
+        "symptom": args.symptom,
+        "next_layers": symptom_plan(args.symptom),
         "verdict": final_verdict,
         "recommended_action": remediation,
         "confidence": confidence,

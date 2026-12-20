@@ -54,6 +54,10 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(verdict, "answer_mismatch")
         self.assertIn("pollution_not_proven", reasons)
 
+    def test_symptom_plan_prioritizes_layers(self):
+        self.assertEqual(dns_probe.symptom_plan("network_retry")[:2], ["dns", "proxy"])
+        self.assertIn("account_or_service_boundary", dns_probe.symptom_plan("model_busy"))
+
     def test_fake_ip_is_local_interception_signal(self):
         verdict, confidence, reasons = dns_probe.verdict([
             result("a", "resolver-a", "A", ["198.18.0.x"]),
