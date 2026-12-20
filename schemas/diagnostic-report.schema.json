@@ -282,6 +282,15 @@
         },
         "evidence_limit": {
           "type": "string"
+        },
+        "dns_servers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "egress_observation": {
+          "type": "object"
         }
       }
     }

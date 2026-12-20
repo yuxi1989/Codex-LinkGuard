@@ -10,6 +10,8 @@ import os
 import platform
 import re
 import subprocess
+import json
+import urllib.request
 from urllib.parse import urlsplit
 from typing import Any
 
@@ -82,7 +84,35 @@ def tun_interfaces() -> list[str]:
     return [line.split(":", 1)[0] for line in output.splitlines() if re.match(r"^utun\d+:|^tun\d+:|^wg\d+:", line)]
 
 
-def collect_path_evidence(*, probe_path: str, transport: str, doh_success: bool) -> dict[str, Any]:
+def dns_servers() -> list[str]:
+    if platform.system() != "Darwin":
+        return []
+    output = command_output(["scutil", "--dns"])
+    found = []
+    for value in re.findall(r"nameserver\[\d+\]\s*:\s*([^\s]+)", output):
+        if value not in found and value not in {"127.0.0.1", "::1"}:
+            found.append(value)
+    return found
+
+
+def observe_egress(proxy: str | None, timeout: float = 5.0) -> dict[str, Any]:
+    endpoint = "https://api.ipify.org?format=json"
+    try:
+        if proxy:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
+        else:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(endpoint, timeout=timeout) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        ip = data.get("ip")
+        if isinstance(ip, str) and ip:
+            return {"status": "observed", "path": "proxy" if proxy else "direct", "ip": ip, "endpoint": endpoint}
+        return {"status": "invalid_response", "path": "proxy" if proxy else "direct", "endpoint": endpoint}
+    except Exception as exc:
+        return {"status": "error", "path": "proxy" if proxy else "direct", "endpoint": endpoint, "error_type": type(exc).__name__}
+
+
+def collect_path_evidence(*, probe_path: str, transport: str, doh_success: bool, proxy: str | None = None) -> dict[str, Any]:
     proxy = system_proxy()
     environment = environment_proxy()
     clients = running_clients()
@@ -92,6 +122,8 @@ def collect_path_evidence(*, probe_path: str, transport: str, doh_success: bool)
         "environment_proxy": environment,
         "proxy_clients": clients,
         "tun_interfaces": tunnels,
+        "dns_servers": dns_servers(),
+        "egress_observation": observe_egress(proxy if probe_path == "proxy" else None),
         "probe_path": probe_path,
         "probe_transport": transport,
         "doh_request_observed": bool(transport == "doh" and doh_success),

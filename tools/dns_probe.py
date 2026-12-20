@@ -16,9 +16,9 @@ import time
 import urllib.request
 
 try:
-    from path_probe import collect_path_evidence
+    from path_probe import collect_path_evidence, dns_servers, observe_egress
 except ModuleNotFoundError:
-    from tools.path_probe import collect_path_evidence
+    from tools.path_probe import collect_path_evidence, dns_servers, observe_egress
 from dataclasses import dataclass, asdict
 from typing import Any
 
@@ -182,6 +182,20 @@ def parse_dns_response(data: bytes, query_id: int, record_type: str) -> tuple[st
             records.append(Answer(name, "CNAME", value, ttl))
     wanted = [r for r in records if r.record_type == record_type]
     return rcode_name, wanted + [r for r in records if r.record_type == "CNAME"]
+
+
+def query_udp_server(server: str, domain: str, record_type: str, timeout: float) -> tuple[str, list[Answer], float]:
+    query_id, payload = build_query(domain, record_type)
+    started = time.perf_counter()
+    family = socket.AF_INET6 if ":" in server else socket.AF_INET
+    with socket.socket(family, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(timeout)
+        sock.sendto(payload, (server, 53))
+        body, _ = sock.recvfrom(4096)
+    elapsed = (time.perf_counter() - started) * 1000
+    rcode, answers = parse_dns_response(body, query_id, record_type)
+    return rcode, answers, elapsed
+
 
 
 def query_doh(endpoint: str, domain: str, record_type: str, timeout: float, proxy: str | None) -> tuple[str, list[Answer], float]:
@@ -400,6 +414,7 @@ def main() -> int:
     parser.add_argument("--symptom", choices=sorted(SYMPTOM_PLANS), default="unspecified", help="Observed user symptom")
     parser.add_argument("--record-type", choices=["A", "AAAA"], action="append", dest="record_types")
     parser.add_argument("--doh", action="append", help="DoH endpoint, repeatable")
+    parser.add_argument("--gateway", action="append", help="Gateway DNS IP, repeatable; defaults to system DNS servers")
     parser.add_argument("--proxy", help="HTTP proxy used for DoH sources")
     parser.add_argument("--timeout", type=float, default=5.0)
     parser.add_argument("--output", choices=["summary", "json", "markdown"], default="summary", help="summary is compact; json/markdown include full local results")
@@ -410,6 +425,7 @@ def main() -> int:
     endpoints = args.doh or DEFAULT_DOHS
     observed_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     results: list[Result] = []
+    gateway_servers = args.gateway or dns_servers()
 
     for record_type in record_types:
         try:
@@ -421,6 +437,18 @@ def main() -> int:
                 print(f"system {record_type}: {exc}", file=sys.stderr)
             else:
                 print(f"system {record_type}: resolver_error", file=sys.stderr)
+
+        for gateway_index, gateway in enumerate(gateway_servers, start=1):
+            try:
+                rcode, answers, elapsed = query_udp_server(gateway, args.domain, record_type, args.timeout)
+                status = status_from_rcode(rcode, answers)
+                results.append(make_result(f"gateway-{gateway_index}", gateway, "udp53", "gateway", "direct", f"gateway:{gateway}", args.domain, record_type, status, rcode, answers, elapsed, observed_at))
+            except Exception as exc:
+                results.append(make_result(f"gateway-{gateway_index}", gateway, "udp53", "gateway", "direct", f"gateway:{gateway}", args.domain, record_type, "resolver_error", None, [], None, observed_at))
+                if args.verbose_errors:
+                    print(f"Gateway {gateway} {record_type}: {exc}", file=sys.stderr)
+                else:
+                    print(f"Gateway {gateway} {record_type}: resolver_error", file=sys.stderr)
 
         for index, endpoint in enumerate(endpoints, start=1):
             try:
@@ -464,6 +492,7 @@ def main() -> int:
         probe_path="proxy" if args.proxy else "direct",
         transport="doh",
         doh_success=successful_doh,
+        proxy=args.proxy,
     )
     if args.output == "json":
         output = json.dumps(report, ensure_ascii=False, indent=2)
