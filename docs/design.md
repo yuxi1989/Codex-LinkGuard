@@ -8,7 +8,7 @@
 
 仓库当前可直接运行的是 P0 参考实现 `tools/dns_probe.py`，支持系统 DNS 与 DoH 多源单次查询、A/AAAA、完整本机结果、Fake-IP 信号、基础独立路径判断和 summary/Markdown/JSON 输出。
 
-网关专用探测、连续采样调度、TCP/TLS/HTTPS 分层探针、SQLite 历史和常驻 watch 属于 P1-P3 设计，尚未全部实现。文档中的 CLI 命令和模块设计在实现前均属于规划，不应当作现成功能。
+网关专用探测、连接出口确认、TCP/TLS/HTTPS/WebSocket 分层探针、连续采样、SQLite 历史和诊断快照属于 P1/P2 能力。常驻 watch、后台告警调度和扩展机制不在本项目范围内。文档中的 CLI 命令和模块设计在实现前均属于规划，不应当作现成功能。
 
 ## 1. 项目目标
 
@@ -30,7 +30,7 @@ Codex-LinkGuard 用于回答两个问题：
 - 形式：Markdown 知识库，附带一个 Python 标准库只读 DNS 探针
 - `tools/dns_probe.py` 是 P0 参考实现，负责一次性多源 A/AAAA 对比，不修改系统网络配置
 - 默认运行方式：手动检查
-- 可选运行方式：定时巡检、常驻监控
+- 可选运行方式：由用户或系统定时任务调用历史采样工具；不提供常驻监控
 - 不提供 GUI
 - 不依赖系统级 TCC 权限
 - 不修改 DNS、路由器、代理、TUN 或账号配置
@@ -55,9 +55,9 @@ Codex-LinkGuard 用于回答两个问题：
 | P0 | `config`、`dnsbench`、`analyzer`、`cli` | 完成 DNS 多源对比和基础判断 |
 | P1 | `dnsprobe`、`egress`、`reporter` | 增加网关、出口和告警 |
 | P2 | `linkprobe`、`state`、`snapshot` | 增加分层链路诊断和历史取证 |
-| P3 | `watch` | 增加定时巡检和常驻运行 |
+| P3 | 范围外 | 不实现常驻 watch、后台告警和扩展机制 |
 
-第一版只要求完成 P0。P1-P3 不应影响 P0 的基本使用。
+第一版只要求完成 P0。P1/P2 逐步补充能力，范围外的 P3 不影响 P0-P2 使用。
 
 ## 5. 模块设计
 
@@ -322,9 +322,9 @@ P2 使用 SQLite 保存短期历史，建议保存：
 
 诊断快照保留本机完整网络证据。Token、Cookie、Authorization、API Key 和代理密码永远不能写入快照。
 
-### 5.10 `watch`
+### 5.10 常驻监控（范围外）
 
-按固定周期运行检查，默认不改变系统设置。
+本项目不提供常驻进程。需要周期运行时，由用户使用系统定时任务调用 `tools/history_probe.py`，默认不改变系统设置。
 
 要求：
 
@@ -359,7 +359,7 @@ LinkGuard 当前面向本机私有诊断，默认保留完整域名、IP、CNAME
 
 ## 7. CLI 设计（规划）
 
-下列命令是 P1-P3 规划，不代表当前仓库已经全部实现。当前可执行的 P0 参考实现是 `tools/dns_probe.py`。
+下列命令中只有与 P0/P1/P2 对应的能力逐步实现，常驻 `watch` 命令明确不在范围内。当前可执行的 P0 参考实现是 `tools/dns_probe.py`。
 
 
 ```bash
@@ -367,7 +367,6 @@ codex-linkguard check
 codex-linkguard bench
 codex-linkguard diagnose
 codex-linkguard snapshot
-codex-linkguard watch
 codex-linkguard config validate
 codex-linkguard version
 ```
@@ -438,15 +437,9 @@ codex-linkguard version
 - SQLite 历史
 - 诊断快照
 
-### I5：P3
+### I5：P3（范围外，不实现）
 
-包含：
-
-- 常驻监控
-- 静默时段
-- 失败限频
-- 配置扩展
-- 24 小时稳定性测试
+本项目不实现常驻监控、静默时段、失败限频、配置扩展或后台稳定性守护。
 
 ## 9. 验收标准
 

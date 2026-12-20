@@ -76,7 +76,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 - `AGENTS.md`：安全规则、授权边界和 Agent 工作流程
 - `docs/agent-quickstart.md`：低 Token 诊断流程
 - `docs/diagnostic-decision-tree.md`：症状到分层检查的决策树
-- `docs/implementation-status.md`：P0/P1/P2/P3 实现状态
+- `docs/implementation-status.md`：P0/P1/P2 实现状态（P3 不在范围内）
 - `docs/design.md`：完整功能设计
 - `diagnosis/`：判定规则和解决路径
 - `playbooks/`：macOS、Windows、Linux 和代理客户端手册
