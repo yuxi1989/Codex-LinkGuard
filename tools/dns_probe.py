@@ -25,10 +25,29 @@ from dataclasses import dataclass, asdict
 from typing import Any
 
 
+# Use domestically reachable DoH endpoints by default. Cloudflare and Google
+# are often unreachable from mainland China, which made every run end in
+# insufficient_evidence. Add them with repeatable --doh flags when reachable.
+# Note: /resolve (JSON API) does not accept application/dns-message POST;
+# always use the /dns-query wireformat endpoint here.
 DEFAULT_DOHS = [
-    "https://cloudflare-dns.com/dns-query",
-    "https://dns.google/dns-query",
+    "https://doh.pub/dns-query",
+    "https://dns.alidns.com/dns-query",
 ]
+
+# Observed injection ranges for OpenAI-related domains. These are weighted
+# signals only: a prefix hit never proves pollution and never sets a verdict
+# on its own. Keep the list conservative to avoid CDN false positives.
+KNOWN_INJECTION_PREFIXES = (
+    "157.240.",  # Facebook
+    "31.13.",    # Facebook
+    "173.252.",  # Facebook
+    "199.59.",   # Twitter
+    "199.16.",   # Twitter
+    "162.125.",  # Dropbox
+)
+
+POLLUTION_MIN_PLAIN_SETS = 4
 
 
 @dataclass
@@ -287,7 +306,98 @@ def make_result(
     )
 
 
-def verdict(results: list[Result]) -> tuple[str, float, list[str]]:
+def answer_sets_of(items: list[Result]) -> set[tuple[str, ...]]:
+    return {tuple(sorted(item.answers)) for item in items if item.status == "success" and item.answers}
+
+
+def known_prefix_hits(items: list[Result]) -> list[str]:
+    """Weighted evidence only. A prefix hit alone never sets a verdict."""
+    hits: set[str] = set()
+    for item in items:
+        if item.status != "success":
+            continue
+        for address in item.answers:
+            for prefix in KNOWN_INJECTION_PREFIXES:
+                if address.startswith(prefix):
+                    hits.add(prefix)
+    return sorted(hits)
+
+
+def answer_set_hits_known_prefix(answer_set: tuple[str, ...]) -> bool:
+    return any(
+        address.startswith(prefix)
+        for address in answer_set
+        for prefix in KNOWN_INJECTION_PREFIXES
+    )
+
+
+def pollution_fingerprint(items: list[Result]) -> tuple[str, float, list[str]] | None:
+    """Detect the observed injection pattern: many distinct plaintext answers,
+    with at least one DoH answer that differs from every plaintext answer.
+
+    Confidence reflects evidence completeness, NOT how severe the pollution is.
+    A differing DoH answer that does not hit a known injection prefix acts as a
+    clean reference and is the strongest signal. When every DoH answer is also
+    injected there is no clean baseline: pollution may be just as severe, but
+    the verdict is less reliable because the correct value cannot be observed.
+    """
+    plaintext = [i for i in items if i.status == "success" and i.transport in ("system", "udp53")]
+    doh = [i for i in items if i.status == "success" and i.transport == "doh"]
+    plain_sets = answer_sets_of(plaintext)
+    doh_sets = answer_sets_of(doh)
+    if len(plain_sets) < POLLUTION_MIN_PLAIN_SETS or not doh_sets:
+        return None
+    differing_doh = [s for s in doh_sets if s not in plain_sets]
+    if not differing_doh:
+        return None
+    plain_paths = {(i.path, i.direct_or_proxy) for i in plaintext}
+    doh_paths = {(i.path, i.direct_or_proxy) for i in doh}
+    if not (doh_paths - plain_paths):
+        return None
+
+    plain_hits = known_prefix_hits(plaintext)
+    doh_hits = known_prefix_hits(doh)
+    clean_references = [s for s in differing_doh if not answer_set_hits_known_prefix(s)]
+
+    reasons = [
+        "plaintext_answers_highly_divergent",
+        "doh_answer_differs_from_all_plaintext_answers",
+        "pollution_fingerprint_matched",
+        "pollution_not_proven",
+    ]
+    if plain_hits:
+        reasons.append("known_injection_prefix_hit")
+    if doh_hits:
+        reasons.append("doh_known_injection_prefix_hit")
+    if clean_references:
+        reasons.append("clean_reference_available")
+        confidence = 0.90 if plain_hits else 0.84
+    else:
+        reasons.append("no_clean_reference")
+        confidence = 0.76 if plain_hits else 0.72
+    return "suspected_pollution", confidence, reasons
+
+
+def link_transport_failed(link_results: list[dict[str, Any]]) -> bool:
+    """401/403 are endpoint responses, not transport failures."""
+    transport_failures = {
+        "timeout", "connection_error", "certificate_error",
+        "dns_failed", "proxy_connect_error",
+    }
+    for item in link_results:
+        if item.get("layer") not in ("tcp", "tls", "https", "websocket"):
+            continue
+        status = item.get("status")
+        if status in transport_failures:
+            return True
+        # handshake_error with an HTTP status is a server response (401/403),
+        # not a transport failure. Only bare handshake_error counts.
+        if status == "handshake_error" and item.get("status_code") is None:
+            return True
+    return False
+
+
+def verdict(results: list[Result], link_results: list[dict[str, Any]] | None = None) -> tuple[str, float, list[str]]:
     # Fake-IP ranges are a local interception signal. They do not by themselves
     # prove upstream pollution, so the verdict remains a suspected local state.
     for item in results:
@@ -311,13 +421,24 @@ def verdict(results: list[Result]) -> tuple[str, float, list[str]]:
     if not comparable:
         return "insufficient_evidence", 0.35, ["fewer_than_two_independent_successful_sources"]
     for record_type, items in comparable:
-        answer_sets = {tuple(sorted(item.answers)) for item in items}
-        if len(answer_sets) > 1:
-            return "answer_mismatch", 0.45, [
-                f"{record_type}_answer_sets_differ",
-                "pollution_not_proven",
-            ]
+        answer_sets = answer_sets_of(items)
+        if len(answer_sets) <= 1:
+            continue
+        fingerprint = pollution_fingerprint(items)
+        if fingerprint:
+            return fingerprint
+        reasons = [f"{record_type}_answer_sets_differ", "pollution_not_proven"]
+        hits = known_prefix_hits(items)
+        if hits:
+            reasons.append("known_injection_prefix_hit")
+        return "answer_mismatch", 0.45, reasons
     sample_count = min(len(items) for _, items in comparable)
+    if link_transport_failed(link_results or []):
+        return "blocked_after_dns", 0.80, [
+            "dns_sources_agree",
+            "link_transport_failed",
+            "pollution_not_supported",
+        ]
     return "clean", min(0.80 + 0.05 * (sample_count - 2), 0.95), [
         "independent_sources_agree",
         "record_types_compared_separately",
@@ -469,17 +590,20 @@ def main() -> int:
                 else:
                     print(f"DoH source {index} {record_type}: resolver_error", file=sys.stderr)
 
-    final_verdict, confidence, reasons = verdict(results)
+    link_results = probe_link(args.domain, args.timeout, args.proxy, args.websocket_path) if args.link_probe else []
+    final_verdict, confidence, reasons = verdict(results, link_results)
     remediation = {
         "clean": "继续观察，不修改 DNS。",
         "answer_mismatch": "先排除 CDN、IPv4/IPv6、代理路径和缓存，再连续采样。",
         "fake_ip_suspected": "检查 Clash/代理的 Fake-IP、TUN 和 DNS 劫持状态，不要把地址写入 hosts。",
         "insufficient_evidence": "增加独立 DNS 源和连续采样，暂不修改系统配置。",
+        "suspected_pollution": "连续三次采样复核，检查 DoH 路径与已知注入段；修复前备份配置并取得授权。",
+        "blocked_after_dns": "DNS 一致但链路阻断，优先检查代理出口、TCP/TLS，不要改 DNS。",
     }.get(final_verdict, "检查对应诊断手册，获得授权前不修改网络配置。")
     report = {
         "schema_version": 1,
         "observed_at": observed_at,
-        "tool_version": "0.1.1",
+        "tool_version": "0.2.2",
         "privacy_mode": "local",
         "symptom": args.symptom,
         "next_layers": symptom_plan(args.symptom),
@@ -492,7 +616,7 @@ def main() -> int:
         "uncertainties": ["This probe does not prove GFW pollution without repeated independent samples and exclusion checks."],
     }
     successful_doh = any(item.transport == "doh" and item.status == "success" for item in results)
-    report["link_results"] = probe_link(args.domain, args.timeout, args.proxy, args.websocket_path) if args.link_probe else []
+    report["link_results"] = link_results
     report["path_evidence"] = collect_path_evidence(
         probe_path="proxy" if args.proxy else "direct",
         transport="doh",

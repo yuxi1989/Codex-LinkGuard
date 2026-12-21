@@ -1,0 +1,20 @@
+{
+  "_source": "Second client machine, captured in the shared session 2026-12-21. Direct DoH = False. Both DoH sources returned injected addresses (no clean reference), plaintext answers were fully divergent. Authoritative pollution fixture.",
+  "_target": "api.openai.com",
+  "_record_type": "A",
+  "_expected_verdict": "suspected_pollution",
+  "_direct_doh": false,
+  "results": [
+    {"source_id": "system", "resolver_operator": "system_resolver", "transport": "system", "path": "unknown", "direct_or_proxy": "direct", "source_group": "system", "status": "success", "rcode": "NOERROR", "answers": ["108.160.172.1"], "ttl": null},
+    {"source_id": "udp-1.1.1.1", "resolver_operator": "cloudflare", "transport": "udp53", "path": "gateway", "direct_or_proxy": "direct", "source_group": "udp-1.1.1.1", "status": "success", "rcode": "NOERROR", "answers": ["108.160.162.115"], "ttl": 137},
+    {"source_id": "udp-1.2.4.8", "resolver_operator": "cnisp", "transport": "udp53", "path": "gateway", "direct_or_proxy": "direct", "source_group": "udp-1.2.4.8", "status": "success", "rcode": "NOERROR", "answers": ["54.89.135.129"], "ttl": 134},
+    {"source_id": "udp-114.114.114.114", "resolver_operator": "114dns", "transport": "udp53", "path": "gateway", "direct_or_proxy": "direct", "source_group": "udp-114.114.114.114", "status": "success", "rcode": "NOERROR", "answers": ["74.86.3.208"], "ttl": 33},
+    {"source_id": "udp-119.29.29.29", "resolver_operator": "tencent", "transport": "udp53", "path": "gateway", "direct_or_proxy": "direct", "source_group": "udp-119.29.29.29", "status": "success", "rcode": "NOERROR", "answers": ["115.126.100.160"], "ttl": 35},
+    {"source_id": "udp-223.5.5.5", "resolver_operator": "alidns", "transport": "udp53", "path": "gateway", "direct_or_proxy": "direct", "source_group": "udp-223.5.5.5", "status": "success", "rcode": "NOERROR", "answers": ["128.242.240.125"], "ttl": 138},
+    {"source_id": "udp-8.8.8.8", "resolver_operator": "google", "transport": "udp53", "path": "gateway", "direct_or_proxy": "direct", "source_group": "udp-8.8.8.8", "status": "success", "rcode": "NOERROR", "answers": ["174.37.243.85"], "ttl": 232},
+    {"source_id": "doh-tencent", "resolver_operator": "tencent", "transport": "doh", "path": "proxy", "direct_or_proxy": "proxy", "source_group": "proxy", "status": "success", "rcode": "NOERROR", "answers": ["199.59.149.202"], "ttl": null},
+    {"source_id": "doh-alidns", "resolver_operator": "alidns", "transport": "doh", "path": "proxy", "direct_or_proxy": "proxy", "source_group": "proxy", "status": "success", "rcode": "NOERROR", "answers": ["31.13.69.169"], "ttl": null},
+    {"source_id": "doh-cloudflare", "resolver_operator": "cloudflare", "transport": "doh", "path": "proxy", "direct_or_proxy": "proxy", "source_group": "proxy", "status": "resolver_error", "rcode": null, "answers": [], "ttl": null},
+    {"source_id": "doh-google", "resolver_operator": "google", "transport": "doh", "path": "proxy", "direct_or_proxy": "proxy", "source_group": "proxy", "status": "resolver_error", "rcode": null, "answers": [], "ttl": null}
+  ]
+}

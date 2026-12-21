@@ -56,11 +56,27 @@ def aggregate(reports: list[dict[str, Any]]) -> dict[str, Any]:
     verdicts = Counter(report.get("verdict", "unknown") for report in reports)
     latest = reports[-1] if reports else {}
     dominant = verdicts.most_common(1)[0][0] if verdicts else "insufficient_evidence"
+    total = len(reports)
+    pollution_count = verdicts.get("suspected_pollution", 0)
+    mismatch_count = verdicts.get("answer_mismatch", 0)
+
+    # A majority of suspected_pollution samples is the stable signal. A single
+    # answer_mismatch between them must not downgrade the aggregate verdict.
+    pollution_majority = total >= 3 and pollution_count * 2 > total
+    pollution_stable = pollution_majority and pollution_count >= mismatch_count
+    if pollution_stable:
+        effective = "suspected_pollution"
+    else:
+        effective = dominant
+
     return {
-        "sample_count": len(reports),
+        "sample_count": total,
         "verdict_counts": dict(verdicts),
         "dominant_verdict": dominant,
-        "stable": len(verdicts) == 1 and bool(reports),
+        "effective_verdict": effective,
+        "stable": effective == dominant and len(verdicts) == 1 and bool(reports),
+        "pollution_majority": pollution_majority,
+        "pollution_stable": pollution_stable,
         "first_observed_at": reports[0].get("observed_at") if reports else None,
         "last_observed_at": latest.get("observed_at"),
         "confidence_min": min((r.get("confidence", 0.0) for r in reports), default=0.0),
@@ -101,7 +117,8 @@ def main() -> int:
         args.snapshot.parent.mkdir(parents=True, exist_ok=True)
         args.snapshot.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"tool": result["tool"], "aggregate": result["aggregate"], "state": str(args.state), "snapshot": str(args.snapshot) if args.snapshot else None}, ensure_ascii=False, indent=2))
-    return 0 if result["aggregate"]["dominant_verdict"] == "clean" else 4
+    effective = result["aggregate"]["effective_verdict"]
+    return 0 if effective == "clean" else 4 if effective == "insufficient_evidence" else 1
 
 
 if __name__ == "__main__":

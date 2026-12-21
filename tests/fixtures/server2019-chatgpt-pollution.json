@@ -1,0 +1,19 @@
+{
+  "_source": "Windows Server 2019, captured in the shared WorkBuddy session 2026-12-21. This is the polluted-machine sample and the AUTHORITATIVE fixture for verdict tests. Do NOT substitute local-machine DNS results: the local machine has been cleaned and is not representative of the pollution scenario.",
+  "_target": "chatgpt.com",
+  "_record_type": "A",
+  "_expected_verdict": "suspected_pollution",
+  "results": [
+    {"source_id": "system", "resolver_operator": "system_resolver", "transport": "system", "path": "unknown", "source_group": "system", "status": "success", "rcode": "NOERROR", "answers": ["31.13.92.5"]},
+    {"source_id": "udp-1.1.1.1", "resolver_operator": "cloudflare", "transport": "udp53", "path": "gateway", "source_group": "udp-1.1.1.1", "status": "success", "rcode": "NOERROR", "answers": ["199.16.156.7"]},
+    {"source_id": "udp-1.2.4.8", "resolver_operator": "cnisp", "transport": "udp53", "path": "gateway", "source_group": "udp-1.2.4.8", "status": "success", "rcode": "NOERROR", "answers": ["162.220.12.226"]},
+    {"source_id": "udp-114.114.114.114", "resolver_operator": "114dns", "transport": "udp53", "path": "gateway", "source_group": "udp-114.114.114.114", "status": "success", "rcode": "NOERROR", "answers": ["31.13.92.5"]},
+    {"source_id": "udp-114.114.115.115", "resolver_operator": "114dns", "transport": "udp53", "path": "gateway", "source_group": "udp-114.114.115.115", "status": "success", "rcode": "NOERROR", "answers": ["128.242.240.59"]},
+    {"source_id": "udp-119.29.29.29", "resolver_operator": "tencent", "transport": "udp53", "path": "gateway", "source_group": "udp-119.29.29.29", "status": "success", "rcode": "NOERROR", "answers": ["74.86.142.55"]},
+    {"source_id": "udp-223.5.5.5", "resolver_operator": "alidns", "transport": "udp53", "path": "gateway", "source_group": "udp-223.5.5.5", "status": "success", "rcode": "NOERROR", "answers": ["157.240.20.18"]},
+    {"source_id": "udp-8.8.8.8", "resolver_operator": "google", "transport": "udp53", "path": "gateway", "source_group": "udp-8.8.8.8", "status": "success", "rcode": "NOERROR", "answers": ["31.13.95.48"]},
+    {"source_id": "doh-tencent", "resolver_operator": "tencent", "transport": "doh", "path": "direct", "source_group": "doh-tencent", "status": "success", "rcode": "NOERROR", "answers": ["172.64.155.209", "104.18.32.47"]},
+    {"source_id": "doh-alidns", "resolver_operator": "alidns", "transport": "doh", "path": "direct", "source_group": "doh-alidns", "status": "success", "rcode": "NOERROR", "answers": ["199.59.148.97"]},
+    {"source_id": "doh-cloudflare", "resolver_operator": "cloudflare", "transport": "doh", "path": "direct", "source_group": "doh-cloudflare", "status": "resolver_error", "rcode": null, "answers": []}
+  ]
+}
