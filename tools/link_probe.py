@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import socket
+import select
 import ssl
 import time
 import urllib.request
@@ -81,10 +82,10 @@ def probe_https(host: str, timeout: float, proxy: str | None) -> dict[str, Any]:
         return stage("https", "connection_error", (time.perf_counter() - started) * 1000, error_type=type(exc).__name__, path="proxy" if proxy else "direct")
 
 
-def probe_link(host: str, timeout: float = 5.0, proxy: str | None = None) -> list[dict[str, Any]]:
+def probe_link(host: str, timeout: float = 5.0, proxy: str | None = None, websocket_path: str = "/backend-api/wham/remote/control/") -> list[dict[str, Any]]:
     tcp_result, tls_result, _ = probe_tcp_tls(host, timeout)
     https_result = probe_https(host, timeout, proxy)
-    websocket_result = probe_websocket(host, timeout, proxy)
+    websocket_result = probe_websocket(host, timeout, proxy, websocket_path)
     return [tcp_result, tls_result, https_result, websocket_result]
 
 
@@ -105,7 +106,7 @@ def _read_http_headers(sock: socket.socket, limit: int = 16384) -> tuple[int, by
         raise RuntimeError("invalid_http_status") from exc
 
 
-def probe_websocket(host: str, timeout: float = 5.0, proxy: str | None = None, path: str = "/") -> dict[str, Any]:
+def probe_websocket(host: str, timeout: float = 5.0, proxy: str | None = None, path: str = "/backend-api/wham/remote/control/", hold_seconds: float = 3.0) -> dict[str, Any]:
     """Perform only the WebSocket HTTP upgrade handshake."""
     started = time.perf_counter()
     raw: socket.socket | None = None
@@ -140,7 +141,18 @@ def probe_websocket(host: str, timeout: float = 5.0, proxy: str | None = None, p
         status, _ = _read_http_headers(tls_sock)
         elapsed = (time.perf_counter() - started) * 1000
         if status == 101:
-            return stage("websocket", "success", elapsed, status_code=status, path="proxy" if proxy else "direct")
+            connected_for = 0.0
+            closed_early = False
+            hold_started = time.perf_counter()
+            while connected_for < hold_seconds:
+                ready, _, _ = select.select([tls_sock], [], [], min(0.25, hold_seconds - connected_for))
+                if ready:
+                    chunk = tls_sock.recv(4096)
+                    if not chunk:
+                        closed_early = True
+                        break
+                connected_for = time.perf_counter() - hold_started
+            return stage("websocket", "closed_early" if closed_early else "success", (time.perf_counter() - started) * 1000, status_code=status, path="proxy" if proxy else "direct", connected_for_ms=round(connected_for * 1000, 2), closed_early=closed_early, endpoint_path=path)
         return stage("websocket", "handshake_error", elapsed, status_code=status, path="proxy" if proxy else "direct")
     except ssl.SSLCertVerificationError:
         return stage("websocket", "certificate_error", (time.perf_counter() - started) * 1000, path="proxy" if proxy else "direct")

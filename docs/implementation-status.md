@@ -27,8 +27,12 @@
 
 ## P2 部分实现
 
-- TCP、TLS、HTTPS、WebSocket 分层探针
+- TCP、TLS、HTTPS、Codex WebSocket 分层探针
+- Codex WebSocket 默认端点 `/backend-api/wham/remote/control/`
+- 101 握手和短时持续连接观察
 - 直连和显式 HTTP 代理的 HTTPS/WebSocket 观察
+- WebSocket 结果区分 `101` 升级、非 `101` 握手响应和短时提前断开，并记录持续时间
+- 未携带 Codex 登录凭据时，`401/403` 只表示端点已收到请求但认证或会话升级未通过，不作为 DNS 污染结论
 - 分层状态、耗时、HTTP 状态码和错误类型写入报告
 - 连续采样和间隔调度
 - SQLite 历史记录
@@ -37,7 +41,7 @@
 
 ## P2 尚未实现
 
-- WebSocket 业务路径和认证后的会话验证
+- WebSocket 业务消息和认证后的完整会话验证
 - 端到端首个失败层的自动归因
 - 历史数据清理策略和快照版本迁移
 

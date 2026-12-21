@@ -68,6 +68,17 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(result["status"], "handshake_error")
         self.assertEqual(result["status_code"], 200)
 
+    def test_websocket_success_records_persistence_and_endpoint(self):
+        from tools.link_probe import stage
+        result = stage(
+            "websocket", "success", 3005, status_code=101, path="proxy",
+            connected_for_ms=3000, closed_early=False,
+            endpoint_path="/backend-api/wham/remote/control/",
+        )
+        self.assertEqual(result["status_code"], 101)
+        self.assertFalse(result["closed_early"])
+        self.assertEqual(result["endpoint_path"], "/backend-api/wham/remote/control/")
+
     def test_link_probe_stage_shape(self):
         from tools.link_probe import stage
         result = stage("tcp", "success", 1.25, address="127.0.0.1")

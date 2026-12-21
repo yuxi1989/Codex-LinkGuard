@@ -42,7 +42,7 @@ Codex-LinkGuard 用于回答两个问题：
 | DNS 多源对比 | 不修 DNS |
 | 本地网关 DNS 只读探测 | 不修改网关配置 |
 | 出口地区、ASN 和代理风险信号 | 不做代理、不切换线路 |
-| TCP、TLS、HTTPS、WebSocket 分层探测 | 不调用需要账号凭据的业务接口 |
+| TCP、TLS、HTTPS、WebSocket 分层探测 | 使用 Codex WebSocket 端点 `/backend-api/wham/remote/control/` 做协议升级探测，不调用需要账号凭据的业务接口 |
 | 状态历史和诊断快照 | 不读取 Token、Cookie 或会话 |
 | Markdown、JSON 报告和本地告警 | 不承诺解除封锁或消除真实容量限制 |
 
