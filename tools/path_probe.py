@@ -113,12 +113,12 @@ def observe_egress(proxy: str | None, timeout: float = 5.0) -> dict[str, Any]:
 
 
 def collect_path_evidence(*, probe_path: str, transport: str, doh_success: bool, proxy: str | None = None) -> dict[str, Any]:
-    proxy = system_proxy()
+    system_proxy_state = system_proxy()
     environment = environment_proxy()
     clients = running_clients()
     tunnels = tun_interfaces()
     return {
-        "system_proxy": proxy,
+        "system_proxy": system_proxy_state,
         "environment_proxy": environment,
         "proxy_clients": clients,
         "tun_interfaces": tunnels,
