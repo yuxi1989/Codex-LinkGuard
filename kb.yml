@@ -21,4 +21,8 @@ keywords:
   - TCP TLS debugging
   - IPv4 IPv6 troubleshooting
   - proxy chain diagnosis
+  - desktop Node WebSocket proxy bypass
+  - Codex durable WebSocket
+  - NODE_USE_ENV_PROXY
+  - Dot thread control
   - AI Agent repair playbook

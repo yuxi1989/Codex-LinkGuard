@@ -38,7 +38,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 
 - 识别 DNS 污染、DNS 劫持、Fake-IP 和解析异常
 - 区分网络故障与账号、服务端容量或其他原因
-- 定位最先失败的链路层
+- 定位最先失败的链路层，并识别桌面 Node WebSocket 绕过系统代理的情况
 - 在授权后按平台 playbook 进行最小修复并复验
 - 保存本机完整证据，减少反复猜测和误改配置
 
@@ -56,7 +56,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 2. [AGENTS.md](AGENTS.md)
 3. [reports/latest.md](reports/latest.md)，检测时间为空时只能视为模板
 4. [diagnosis/dns-verdict.md](diagnosis/dns-verdict.md)
-5. 与当前结论对应的 [diagnosis/remediation.md](diagnosis/remediation.md) 或一个平台 playbook
+5. 与当前结论对应的 [diagnosis/remediation.md](diagnosis/remediation.md) 或一个平台 playbook；若 HTTPS/模型正常但 Dot 会话控制或 durable WebSocket 失败，直接读取 [Node WebSocket 代理绕过](diagnosis/node-websocket-proxy.md)
 
 命令行参数、摘要输出和详细取证方式集中维护在 Agent 文档中，不在首页重复展示。
 
@@ -66,7 +66,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 - CDN、Anycast、IPv4/IPv6、缓存和代理远程解析可能造成正常差异
 - `198.18.0.0/15` 只表示可能存在本地 Fake-IP 接管，不证明上游污染
 - 只有连续采样、独立源、链路证据和排除项共同支持时，才使用 `suspected_pollution`
-- DNS 正常但 TCP/TLS/HTTPS 失败时，优先归为链路问题
+- DNS 正常但 TCP/TLS/HTTPS 失败时，优先归为链路问题；普通 HTTPS 可达不代表桌面 Node WebSocket 已走代理
 - 未获得用户授权时，不修改 DNS、hosts、路由、代理或 TUN
 - 不读取 Token、Cookie、Authorization、API Key 或账号会话
 - 不承诺消除真实的服务端容量限制或账号问题
