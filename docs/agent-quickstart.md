@@ -14,6 +14,8 @@ python3 tools/dns_probe.py --domain chatgpt.com --output summary
 python3 tools/dns_probe.py --domain chatgpt.com --output markdown
 ```
 
+若 DNS/HTTPS 正常但桌面 Dot 会话控制、Cloud durable host 或远程连接反复失败，直接读取 [Node WebSocket 代理绕过](../diagnosis/node-websocket-proxy.md)，不要先改 DNS。
+
 ## 决策表
 
 | 结果 | 下一步 | 是否修改系统 |

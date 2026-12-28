@@ -16,6 +16,7 @@ Use this page as the short entry point for routine LinkGuard tasks.
 - A single DNS mismatch is `answer_mismatch` or `insufficient_evidence`, not proof of pollution.
 - Do not infer a gateway's internal DoH/DoT use from client-side DNS results.
 - Do not expose credentials or persist one observed IP in `hosts`.
+- If desktop Dot control or durable WebSocket fails while HTTPS works, read [Node WebSocket proxy diagnosis](../diagnosis/node-websocket-proxy.md). Observe the actual failing process and socket; environment variables alone do not prove proxy use.
 - Do not modify DNS, routes, proxies, TUN, or accounts without explicit authorization.
 
 ## Data policy

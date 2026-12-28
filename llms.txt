@@ -26,6 +26,7 @@ In some mainland China network environments, GFW-related DNS pollution, domain-r
 - Codex network timeout and suspected model-busy errors
 - DNS mismatch, SERVFAIL, NXDOMAIN, and suspected Fake-IP
 - TCP, TLS, HTTPS, and WebSocket failures
+- [Desktop Node WebSocket proxy bypass and verified repair](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/diagnosis/node-websocket-proxy.md): actual socket-path evidence, process-scoped A/B, authorized persistence, rollback and Dot thread-control verification
 - IPv4/IPv6 differences
 - Proxy chain and egress diagnosis
 - Clash client DNS independence and TUN-aware verification

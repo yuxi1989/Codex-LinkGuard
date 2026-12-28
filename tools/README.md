@@ -50,3 +50,5 @@ The history command does not retry a failed sample. It schedules separate sample
 Run the offline verdict tests without making network requests:
 
     python3 -m unittest discover -s tests -v
+
+When a standalone probe succeeds but the desktop NodeService WebSocket or Dot conversation control still fails, see [Desktop Node WebSocket proxy bypass](../diagnosis/node-websocket-proxy.md). The probe cannot prove the desktop process uses the same proxy or complete an authenticated conversation.
