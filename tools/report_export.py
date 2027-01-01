@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Render a dns_probe JSON report as the reports/latest.md template.
+"""Render a dns_probe JSON report into an ignored private output file.
 
 Read-only with respect to the network. Writes only the requested output file.
-Never include credentials: this tool copies probe evidence fields only.
+Redacts credential fields and URL userinfo before rendering.
 """
 from __future__ import annotations
 
@@ -10,9 +10,16 @@ import argparse
 import json
 from pathlib import Path
 from typing import Any
+try:
+    from report_privacy import sanitize_report, write_private_text, TEMPLATE_PATH
+    from version import TOOL_VERSION
+except ModuleNotFoundError:
+    from tools.report_privacy import sanitize_report, write_private_text, TEMPLATE_PATH
+    from tools.version import TOOL_VERSION
 
 
 def render(report: dict[str, Any]) -> str:
+    report = sanitize_report(report)
     dns_rows = []
     for item in report.get("dns_results", []):
         answers = ", ".join(item.get("answers", [])) or "-"
@@ -75,6 +82,11 @@ def render(report: dict[str, Any]) -> str:
         f"- 代理节点是否已确认：{path.get('node_path_verified', False)}",
         f"- 网关上游 DoH 是否已确认：{path.get('gateway_upstream_doh_verified', False)}",
         "",
+        "## 应用进程证据",
+        "",
+        f"- 专项路径：{report.get('diagnosis_route', '-')}",
+        f"- 应用证据：{json.dumps(report.get('application_evidence', {}), ensure_ascii=False) if report.get('application_evidence') else '-'}",
+        "",
         "## DNS 结果",
         "",
         "| 源 | 解析器运营方 | 传输 | 路径 | 出口组 | 记录类型 | 状态 | RCODE | 耗时 | 地址摘要 |",
@@ -106,14 +118,16 @@ def render(report: dict[str, Any]) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Export dns_probe JSON as reports/latest.md")
+    parser = argparse.ArgumentParser(description="Export dns_probe JSON as a private local report")
+    parser.add_argument("--version", action="version", version=f"Codex-LinkGuard {TOOL_VERSION}")
     parser.add_argument("--input", type=Path, required=True, help="dns_probe.py --output json result")
-    parser.add_argument("--output", type=Path, default=Path("reports/latest.md"))
+    parser.add_argument("--output", type=Path, default=Path("reports/generated/latest.md"))
     args = parser.parse_args()
 
+    if args.output.resolve() == TEMPLATE_PATH:
+        parser.error("reports/latest.md is a tracked template; use reports/generated/latest.md")
     report = json.loads(args.input.read_text(encoding="utf-8"))
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(render(report), encoding="utf-8")
+    write_private_text(args.output, render(report))
     print(f"written: {args.output}")
     return 0
 

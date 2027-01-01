@@ -8,7 +8,7 @@
 
 当前仓库提供四个可直接运行的 P0-P2 工具：`tools/dns_probe.py`、`tools/path_probe.py`、`tools/link_probe.py` 和 `tools/history_probe.py`。它们分别覆盖 DNS 多源查询、代理/TUN/DoH 路径证据、TCP/TLS/HTTPS/WebSocket 分层探测，以及连续采样、SQLite 历史和 JSON 快照。
 
-P1/P2 仍有未实现的增强项，详见 `docs/implementation-status.md`。常驻 watch、后台告警调度和扩展机制不在本项目范围内。文档中的统一 CLI 命令是未来整合规划，不应当作当前命令。
+P1/P2 仍有未实现的增强项，详见 `docs/implementation-status.md`。常驻 watch、后台告警调度和扩展机制不在本项目范围内。文档中的统一 CLI 命令是历史规划，不应当作当前命令；准确运行入口、报告和退出码见 [当前实现状态](implementation-status.md)。
 
 ## 1. 项目目标
 
@@ -383,7 +383,7 @@ codex-linkguard version
 
 `--strict` 会把 `insufficient_evidence`、`answer_mismatch`、`suspected_pollution` 和链路异常都视为失败，适合 CI 或定时任务。默认模式下，只有工具错误返回非零退出码。
 
-退出码：
+历史规划退出码（不代表当前接口；以 [当前 CLI 合约](implementation-status.md#当前-cli-合约) 为准）：
 
 ```text
 0  检查正常

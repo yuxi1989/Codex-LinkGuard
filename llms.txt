@@ -12,7 +12,7 @@ It does not directly change the user's computer. An authorized Agent reads the r
 
 1. Read [AGENTS.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/AGENTS.md) and [agent quickstart](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/agent-quickstart.md).
 2. Select one symptom-specific diagnosis below; use [diagnostic decision tree](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/diagnostic-decision-tree.md) if unsure.
-3. Read [reports/latest.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/reports/latest.md) only as evidence if a current observation exists. Choose a relevant [playbook](https://github.com/yuxi1989/Codex-LinkGuard/tree/main/playbooks) only if needed.
+3. The tracked [reports/latest.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/reports/latest.md) is a template; only a current local ignored `reports/generated/latest.md` or user-specified report is evidence. Choose a relevant [playbook](https://github.com/yuxi1989/Codex-LinkGuard/tree/main/playbooks) only if needed.
 4. Use [copyable Agent prompt](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/agent-prompt.md) when needed.
 
 ## Background

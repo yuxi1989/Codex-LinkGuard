@@ -11,7 +11,7 @@
 满足以下条件时，可判定当前样本支持正常：
 
 - 至少两个真正独立的 DNS 源成功
-- 源结果在目标类型允许的范围内一致
+- 每个已请求记录类型均有独立成功源且地址结果一致；空答案、仅 CNAME、缺少 AAAA 证据均不能证明全链路干净
 - 没有命中配置的 Fake-IP 网段
 - 没有发现 hosts 或本地覆盖
 - TCP、TLS 或 HTTPS 探针没有对应异常
@@ -72,7 +72,7 @@
 
 ### blocked_after_dns
 
-DNS 结果基本正常，但 TCP、TLS 或 HTTPS 失败时，应使用该分类，不应归为 DNS 污染。
+DNS 结果基本正常，但所测路径的 TCP、TLS、HTTPS 或 WebSocket 传输失败时，应使用该分类，不应归为 DNS 污染。若直连失败但显式代理未见传输失败，必须分别报告路径，不将直连异常当成代理失败。HTTP 101 但升级头无效或早断也不是 WebSocket 成功。
 
 ### insufficient_evidence
 

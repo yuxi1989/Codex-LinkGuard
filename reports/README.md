@@ -1,6 +1,6 @@
 # Reports
 
-`latest.md` 是给 Agent 读取的当前检测报告位置。
+`latest.md` 是 Git 跟踪的固定模板；本机真实报告默认保存至 Git 忽略的 `generated/latest.md`。
 
 ## 使用要求
 
@@ -12,11 +12,11 @@
 
 ## 回填命令
 
-从探针 JSON 生成 `latest.md`（只写报告文件，不改网络配置）：
+从探针 JSON 生成本机私有报告（不覆盖模板，不改网络配置）：
 
 ```bash
 python3 tools/dns_probe.py --domain chatgpt.com --link-probe --output json > /tmp/probe.json
-python3 tools/report_export.py --input /tmp/probe.json --output reports/latest.md
+python3 tools/report_export.py --input /tmp/probe.json --output reports/generated/latest.md
 ```
 
-连续采样用 `history_probe.py --snapshot reports/snapshot.json`，再从快照中取 `samples[-1]` 写入临时 JSON 后导出。工具只会复制探针证据字段，不会读取凭据。
+连续采样用 `history_probe.py --snapshot reports/snapshot.json`，再从快照中取 `samples[-1]` 写入临时 JSON 后导出。工具会脱敏 URL 用户信息和已知敏感字段；仅本机保存报告。POSIX 输出以 0600 权限创建；Windows 需确认本机文件 ACL。切勿手动将原始证据写入跟踪模板。

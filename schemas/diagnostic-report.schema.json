@@ -239,6 +239,16 @@
           },
           "version": {
             "type": "string"
+          },
+          "connected_for_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "closed_early": {
+            "type": "boolean"
+          },
+          "endpoint_path": {
+            "type": "string"
           }
         }
       }
@@ -266,7 +276,9 @@
         "request_timeout",
         "connection_failed",
         "account_suspicion",
-        "unspecified"
+        "unspecified",
+        "stream_disconnect",
+        "websocket_failure"
       ]
     },
     "next_layers": {
@@ -334,8 +346,79 @@
         },
         "egress_observation": {
           "type": "object"
+        },
+        "proxy_requested": {
+          "type": "boolean"
+        },
+        "probe_route_enforced": {
+          "type": "boolean"
+        },
+        "application_route_verified": {
+          "type": "boolean"
         }
       }
+    },
+    "diagnosis_route": {
+      "type": "string",
+      "enum": [
+        "rust",
+        "node",
+        "both"
+      ]
+    },
+    "application_evidence": {
+      "type": "object",
+      "required": [
+        "status",
+        "evidence_limit"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "socket_status": {
+          "type": "string"
+        },
+        "stacks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "process_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "known_proxy_peer": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "public_peer": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "other_peer": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "rust_logs": {
+          "type": "object"
+        },
+        "evidence_limit": {
+          "type": "string"
+        }
+      }
+    },
+    "sample_error": {
+      "type": "string"
+    },
+    "process_exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
     }
   }
 }

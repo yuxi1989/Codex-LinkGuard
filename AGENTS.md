@@ -19,7 +19,7 @@
 ## 工作流程
 
 1. 先按 [最短诊断流程](docs/agent-quickstart.md) 选择症状分支。
-2. 有真实检测时间的 `reports/latest.md` 才作为证据；模板不能用于判断。
+2. 仅本机未跟踪的 `reports/generated/latest.md`（或用户指定报告）有真实检测时间时才作为证据；`reports/latest.md` 永远是模板。
 3. 仅阅读对应的一个诊断文件，必要时再读一个 playbook。
 4. 检查当前机器实际状态，不能只依赖历史报告。
 5. 先说明发现、证据和不确定项。

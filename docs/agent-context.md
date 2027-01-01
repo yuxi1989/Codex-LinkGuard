@@ -5,7 +5,7 @@ Use this page as the short entry point for routine LinkGuard tasks.
 ## Read order
 
 1. `AGENTS.md` for safety and authorization rules.
-2. `reports/latest.md` only after checking that it has a real observation time.
+2. A local `reports/generated/latest.md` (ignored by Git) only after checking its observation time; `reports/latest.md` is a tracked template.
 3. One relevant file under `diagnosis/`.
 4. One relevant file under `playbooks/`.
 5. `tools/dns_probe.py` or `schemas/diagnostic-report.schema.json` only when implementation details are needed.

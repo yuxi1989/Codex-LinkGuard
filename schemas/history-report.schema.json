@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Codex-LinkGuard History Snapshot",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tool_version",
+    "knowledge_base_version",
+    "privacy_mode",
+    "tool",
+    "domain",
+    "symptom",
+    "aggregate",
+    "samples"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "knowledge_base_version": {
+      "type": "string"
+    },
+    "privacy_mode": {
+      "const": "local"
+    },
+    "tool": {
+      "const": "history_probe"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "symptom": {
+      "type": "string"
+    },
+    "aggregate": {
+      "type": "object",
+      "required": [
+        "sample_count",
+        "sample_error_count",
+        "verdict_counts",
+        "effective_verdict",
+        "tie_detected",
+        "pollution_stable"
+      ],
+      "properties": {
+        "sample_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sample_error_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verdict_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "effective_verdict": {
+          "enum": [
+            "clean",
+            "answer_mismatch",
+            "cdn_variation",
+            "local_override",
+            "fake_ip_suspected",
+            "resolver_error",
+            "suspected_pollution",
+            "blocked_after_dns",
+            "insufficient_evidence"
+          ]
+        },
+        "tie_detected": {
+          "type": "boolean"
+        },
+        "pollution_stable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "$ref": "diagnostic-report.schema.json"
+      }
+    }
+  }
+}

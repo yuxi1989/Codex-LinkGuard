@@ -1,9 +1,11 @@
 name: Codex-LinkGuard
-version: 0.1.0
+version: 0.3.0
 schema_version: 1
 purpose: agent_network_diagnosis
+license: MIT
 default_mode: diagnose-only
-report_path: reports/latest.md
+report_path: reports/generated/latest.md
+report_template: reports/latest.md
 
 aliases:
   - Codex network diagnosis knowledge base

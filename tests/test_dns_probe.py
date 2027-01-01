@@ -135,8 +135,8 @@ class VerdictTests(unittest.TestCase):
 
     def test_record_types_are_compared_separately(self):
         verdict, _, _ = dns_probe.verdict([
-            result("a", "resolver-a", "A", ["1.2.3.x"]),
-            result("b", "resolver-b", "A", ["1.2.3.x"]),
+            result("a", "resolver-a", "A", ["192.0.2.1"]),
+            result("b", "resolver-b", "A", ["192.0.2.1"]),
             result("a", "resolver-a", "AAAA", ["2001:db8::"]),
             result("b", "resolver-b", "AAAA", ["2001:db8::"]),
         ])
@@ -144,8 +144,8 @@ class VerdictTests(unittest.TestCase):
 
     def test_mismatch_is_not_pollution(self):
         verdict, _, reasons = dns_probe.verdict([
-            result("a", "resolver-a", "A", ["1.2.3.x"]),
-            result("b", "resolver-b", "A", ["5.6.7.x"]),
+            result("a", "resolver-a", "A", ["192.0.2.1"]),
+            result("b", "resolver-b", "A", ["198.51.100.2"]),
         ])
         self.assertEqual(verdict, "answer_mismatch")
         self.assertIn("pollution_not_proven", reasons)
@@ -266,8 +266,8 @@ class VerdictTests(unittest.TestCase):
 
     def test_fake_ip_is_local_interception_signal(self):
         verdict, confidence, reasons = dns_probe.verdict([
-            result("a", "resolver-a", "A", ["198.18.0.x"]),
-            result("b", "resolver-b", "A", ["198.18.0.x"]),
+            result("a", "resolver-a", "A", ["198.18.0.1"]),
+            result("b", "resolver-b", "A", ["198.18.0.1"]),
         ])
         self.assertEqual(verdict, "fake_ip_suspected")
         self.assertGreaterEqual(confidence, 0.9)
@@ -317,7 +317,7 @@ class VerdictTests(unittest.TestCase):
 
     def test_one_source_is_insufficient(self):
         verdict, _, _ = dns_probe.verdict([
-            result("a", "resolver-a", "A", ["1.2.3.x"]),
+            result("a", "resolver-a", "A", ["192.0.2.1"]),
         ])
         self.assertEqual(verdict, "insufficient_evidence")
 

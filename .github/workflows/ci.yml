@@ -1,0 +1,55 @@
+name: Offline diagnostics CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: macos-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run offline regression suite
+        run: python -B -m unittest discover -s tests -v
+      - name: Verify CLI entry points (no network)
+        run: |
+          python -B tools/dns_probe.py --help
+          python -B tools/history_probe.py --help
+          python -B tools/report_export.py --help
+
+  windows-powershell:
+    name: Windows PowerShell 5.1 offline fixtures
+    runs-on: windows-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run PowerShell DNS parser and fixture tests
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/test_windows_dns.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
