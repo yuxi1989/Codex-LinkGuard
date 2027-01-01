@@ -10,7 +10,8 @@ LinkGuard 先从用户症状选择检查顺序，再根据证据决定是否进�
 | `network_retry` | DNS → 代理/TUN → TCP → TLS → HTTPS |
 | `request_timeout` | DNS → 代理/TUN → TCP → TLS |
 | `connection_failed` | DNS → 代理/TUN → TCP → TLS |
-| 桌面 Dot 会话控制 / durable WebSocket 失败，但 HTTPS 或模型正常 | [Node WebSocket 代理路径](../diagnosis/node-websocket-proxy.md) → 实际进程、TCP 对端、路由 → 单次 A/B → 功能复验 |
+| 模型断流 / `os error 54` / Rust Responses 或 Remote Control 握手失败 | [Rust WebSocket 代理路径](../diagnosis/rust-websocket-proxy.md) → 实际 socket → 同版本 doctor A/B → 对应业务复验 |
+| 普通模型正常但 Node/durable/Dot 会话控制失败 | [Node WebSocket 代理路径](../diagnosis/node-websocket-proxy.md) → 实际 socket、路由 → 单次 A/B → 控制功能复验 |
 | `account_suspicion` | DNS → 代理/TUN → TCP → TLS → HTTPS → 账号/服务端边界 |
 
 ## 结果到下一步
@@ -35,5 +36,5 @@ Fake-IP
 - 系统 DNS 与 DoH 答案一致，只能说明结果一致，不能证明请求经过代理节点。
 - 网关 DNS 返回正常，不能证明网关内部使用 DoH。
 - `evidence_level=observed` 表示工具直接观察到，`inferred` 表示推断，`unknown` 表示缺少路径证据。
-- 环境变量存在或 Chromium/CLI 使用代理不证明 NodeService 的 WebSocket 使用同一代理。
+- 环境变量存在或 Chromium/CLI 使用代理不证明 NodeService 或 Rust WebSocket 使用同一代理。
 - `--link-probe` 的 HTTPS 阶段可以走显式代理，TCP/TLS 阶段当前是直连观察，不能把两者合并为同一条代理链路。

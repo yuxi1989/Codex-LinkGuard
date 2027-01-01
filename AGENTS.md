@@ -18,15 +18,15 @@
 
 ## 工作流程
 
-1. 先读取 `reports/latest.md`。
-2. 再读取与异常类型对应的 `diagnosis/` 和 `playbooks/` 文件。
-3. 判断报告是否足以支持当前结论。
+1. 先按 [最短诊断流程](docs/agent-quickstart.md) 选择症状分支。
+2. 有真实检测时间的 `reports/latest.md` 才作为证据；模板不能用于判断。
+3. 仅阅读对应的一个诊断文件，必要时再读一个 playbook。
 4. 检查当前机器实际状态，不能只依赖历史报告。
 5. 先说明发现、证据和不确定项。
 6. 提出最小范围修复方案。
 7. 修改前说明将修改的文件、配置和影响范围。
 8. 仅在用户已授权的范围内执行修改。
-9. 修改后重新检查 DNS、TCP、TLS 和 HTTPS 相关层级；若涉及桌面 WebSocket，复验实际进程路径、初始化及独立会话控制。
+9. 修改后重新检查 DNS、TCP、TLS 和 HTTPS 相关层级；若涉及桌面 WebSocket，复验实际进程路径、握手以及对应业务功能（模型 turn 或独立会话控制）。
 10. 汇报修改前后差异、验证结果和仍存在的风险。
 
 ## 绝对限制
@@ -57,9 +57,9 @@
 DNS 结果与独立 DoH 结果一致，只能说明结果一致，不能证明请求经过代理节点。客户端看到网关 DNS 地址，也不能证明网关内部使用 DoH。只有配置、运行状态、传输路径或日志等证据共同支持时，才可以描述代理路径或 DoH 状态。
 
 
-## 桌面 Node WebSocket 路径要求
+## 桌面 WebSocket 路径要求
 
-当普通模型/HTTPS 或终端正常、Dot 会话读取/创建/续接却失败，或日志出现 durable WebSocket 重连时，读取 [diagnosis/node-websocket-proxy.md](diagnosis/node-websocket-proxy.md)。先将故障进程、实际 TCP 对端、路由与日志时间对应，不以系统代理、环境代理或探针成功证明应用请求走代理。不得输出完整进程环境或原始私有日志。仅在明确授权后进行单次进程级代理开关 A/B；用户级全局开关或 TUN 必须另行说明影响范围并获得授权。
+模型断流、Responses 握手失败或 Rust remote control 日志：读 [Rust 专项](diagnosis/rust-websocket-proxy.md)。普通模型正常但 Node/durable/Dot 控制失败：读 [Node 专项](diagnosis/node-websocket-proxy.md)。进程不明确时先核对日志 target。将故障进程、实际 TCP 对端、路由与日志时间对应，不以普通 HTTPS、环境变量或探针成功证明 app 请求走代理。不得输出完整环境或原始私有日志。只做有限进程级诊断；持久配置修改、真实模型测试、用户级全局开关或 TUN 各按授权范围执行。模型 HTTP 101 不等于远程控制功能恢复。
 
 ## DNS 证据要求
 

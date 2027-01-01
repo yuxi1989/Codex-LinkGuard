@@ -1,6 +1,6 @@
-# Read-only DNS probe
+# Read-only network diagnostics
 
-This directory contains the executable P0 probe. It performs one sampling run, keeps complete local DNS evidence, does not retry, and never changes DNS, hosts, proxy, TUN, routes, or account settings.
+This directory contains executable DNS, path, transport, history and report tools. The DNS probe performs one sampling run, keeps complete local DNS evidence, does not retry, and never changes DNS, hosts, proxy, TUN, routes, or account settings.
 
 For Windows hosts without Python, see `tools/windows/` for a standalone PowerShell 5.1+ script that applies the same verdict rules.
 
@@ -51,4 +51,4 @@ Run the offline verdict tests without making network requests:
 
     python3 -m unittest discover -s tests -v
 
-When a standalone probe succeeds but the desktop NodeService WebSocket or Dot conversation control still fails, see [Desktop Node WebSocket proxy bypass](../diagnosis/node-websocket-proxy.md). The probe cannot prove the desktop process uses the same proxy or complete an authenticated conversation.
+When a standalone probe succeeds but desktop model streaming or Rust WebSocket still fails, see [Rust WebSocket proxy bypass](../diagnosis/rust-websocket-proxy.md); for NodeService/durable/Dot control failures, see [Node WebSocket proxy bypass](../diagnosis/node-websocket-proxy.md). A standalone probe cannot prove the desktop process uses the same proxy or complete an authenticated conversation.

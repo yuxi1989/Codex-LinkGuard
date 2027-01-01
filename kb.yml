@@ -22,6 +22,10 @@ keywords:
   - IPv4 IPv6 troubleshooting
   - proxy chain diagnosis
   - desktop Node WebSocket proxy bypass
+  - Rust Codex app-server WebSocket proxy bypass
+  - respect_system_proxy
+  - stream disconnected before completion
+  - Connection reset by peer os error 54
   - Codex durable WebSocket
   - NODE_USE_ENV_PROXY
   - Dot thread control

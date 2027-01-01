@@ -1,8 +1,8 @@
 # Agent 最短诊断流程
 
-目标是用最少上下文判断 DNS 是否异常，并给出下一步，不在证据不足时扩大操作。
+按症状选择最短取证路径，避免默认加载全部 DNS、代理或历史文档。先读 [AGENTS.md](../AGENTS.md)。模型断流（含 `os error 54`）或 Rust Responses/远控握手失败，直接读 [Rust WebSocket 专项](../diagnosis/rust-websocket-proxy.md)；普通模型可用而 Node/durable/Dot 控制失败，读 [Node WebSocket 专项](../diagnosis/node-websocket-proxy.md)。这两类故障均先检查实际进程路径，不必默认运行 DNS 探针。
 
-## 一条命令
+## DNS 症状：一条命令
 
 ```bash
 python3 tools/dns_probe.py --domain chatgpt.com --output summary
@@ -13,8 +13,6 @@ python3 tools/dns_probe.py --domain chatgpt.com --output summary
 ```bash
 python3 tools/dns_probe.py --domain chatgpt.com --output markdown
 ```
-
-若 DNS/HTTPS 正常但桌面 Dot 会话控制、Cloud durable host 或远程连接反复失败，直接读取 [Node WebSocket 代理绕过](../diagnosis/node-websocket-proxy.md)，不要先改 DNS。
 
 ## 决策表
 
@@ -28,11 +26,11 @@ python3 tools/dns_probe.py --domain chatgpt.com --output markdown
 
 ## 只读取必要文件
 
-1. `AGENTS.md`
-2. `docs/diagnostic-decision-tree.md`
-3. `reports/latest.md`，检测时间为空则跳过状态判断
-4. `diagnosis/dns-verdict.md`
-5. 与结论对应的 `diagnosis/remediation.md` 或一个 playbook
+1. [AGENTS.md](../AGENTS.md)：安全和授权
+2. [诊断决策树](diagnostic-decision-tree.md)：如果当前症状尚不明确
+3. [报告模板](../reports/latest.md)：只有真实检测时间才作为当前证据
+4. 一个与症状对应的诊断文件；仅 DNS 问题才默认读 `diagnosis/dns-verdict.md`
+5. 需要修复时，读一个对应 playbook（专项已给出完整修复流程则无需额外加载）
 
 不要默认读取完整历史报告、原始抓包、SQLite、全部 playbooks 或完整 JSON 结果。
 

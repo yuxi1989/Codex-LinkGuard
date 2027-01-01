@@ -63,7 +63,7 @@
 
 ## P2 尚未实现
 
-- WebSocket 业务消息和认证后的完整会话验证
+- 内置探针尚不执行 WebSocket 业务消息及认证后的完整会话验证（Agent 可按 [Rust](../diagnosis/rust-websocket-proxy.md) / [Node](../diagnosis/node-websocket-proxy.md) 专项人工复验，不是仓库自动探针功能）
 - 完整的端到端首个失败层自动归因（`blocked_after_dns` 已覆盖 DNS 正常但传输失败的场景）
 - 历史数据清理策略和快照版本迁移
 

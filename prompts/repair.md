@@ -10,7 +10,7 @@
 4. 提出最小范围修复方案。
 5. 修改前说明将修改的文件、配置和风险。
 6. 仅执行已经授权的修改。
-7. 修改后重新执行 DNS、TCP、TLS 和 HTTPS 验证。
+7. 修改后复查受影响的 DNS、TCP、TLS、HTTPS 层；若为 WebSocket，先分 Rust/Node，再确认实际 socket、握手与对应业务完成。
 8. 汇报修改前后差异、验证结果和剩余风险。
 
 请不要读取或输出 Token、Cookie、Authorization、API Key。不要凭空猜测 DNS IP、代理地址、网关地址或账号状态。证据不足时停止扩大操作范围。

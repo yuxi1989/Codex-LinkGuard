@@ -14,7 +14,7 @@
 
 使用 Codex 或 ChatGPT 时，我遇到过网络反复重试、请求失败和“模型繁忙”。当时很容易怀疑账号被 <mark>**OpenAI 封锁、降权或限流**</mark>。后来看到其他用户的讨论，才意识到这些现象也可能来自 <mark>**DNS 污染或网络链路异常**</mark>。
 
-我进一步检查并解决 DNS 污染后，账号恢复正常，网络重试和“模型繁忙”也没有再出现。
+我进一步检查并解决 DNS 污染后，当时的网络重试和“模型繁忙”现象消失。这不代表之后所有类似错误都由 DNS 引起。
 
 > 🟨 **有些看起来像账号异常的问题，实际可能是 DNS 或网络链路问题。**
 
@@ -38,7 +38,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 
 - 识别 DNS 污染、DNS 劫持、Fake-IP 和解析异常
 - 区分网络故障与账号、服务端容量或其他原因
-- 定位最先失败的链路层，并识别桌面 Node WebSocket 绕过系统代理的情况
+- 定位最先失败的链路层，并区分桌面 Node 与 Rust WebSocket 代理绕过
 - 在授权后按平台 playbook 进行最小修复并复验
 - 保存本机完整证据，减少反复猜测和误改配置
 
@@ -46,17 +46,16 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 
 ## 给 Agent 的一句话提示词
 
-> 请使用 Codex-LinkGuard 先以只读方式检查当前 DNS 是否存在污染、本地接管或 Fake-IP，主动检查 Clash、VPN、TUN、系统代理、DNS 劫持和实际解析路径，区分 DNS、代理与其他链路问题；不要仅凭 DNS 结果推断请求是否经过代理节点或网关是否使用 DoH；证据不足时不要下结论，只有在我明确授权后，才按对应 playbook 进行最小修复并复验。
+> 请使用 Codex-LinkGuard 根据实际症状只读定位 DNS、代理、TCP/TLS、HTTPS 或 WebSocket；检查 Clash、VPN、TUN、Fake-IP 和实际进程连接，区分 Node 与 Rust 网络栈；不要仅凭 DNS 结果推断请求是否经过代理节点或网关是否使用 DoH；证据不足时不要下结论，只有在我明确授权后，才按对应 playbook 进行最小修复并复验。
 
 ## Agent 使用入口
 
-本仓库只把 README 作为项目概览。Agent 应按以下顺序读取，避免加载无关内容：
+Agent 先读 [最短诊断流程](docs/agent-quickstart.md) 和 [安全规则](AGENTS.md)，按症状只选择一个专项：
 
-1. [docs/agent-quickstart.md](docs/agent-quickstart.md)
-2. [AGENTS.md](AGENTS.md)
-3. [reports/latest.md](reports/latest.md)，检测时间为空时只能视为模板
-4. [diagnosis/dns-verdict.md](diagnosis/dns-verdict.md)
-5. 与当前结论对应的 [diagnosis/remediation.md](diagnosis/remediation.md) 或一个平台 playbook；若 HTTPS/模型正常但 Dot 会话控制或 durable WebSocket 失败，直接读取 [Node WebSocket 代理绕过](diagnosis/node-websocket-proxy.md)
+- DNS 异常：[DNS 判定](diagnosis/dns-verdict.md) 与对应 playbook。
+- 模型断流、`os error 54`、Rust Responses 握手失败：[Rust WebSocket 代理绕过](diagnosis/rust-websocket-proxy.md)，含实机 A/B 和冷启动验证。
+- 普通模型正常但 Dot/durable 会话控制失败：[Node WebSocket 代理绕过](diagnosis/node-websocket-proxy.md)。
+- 通用 TCP/TLS/HTTPS 异常：[传输链路手册](playbooks/transport-failure.md)。
 
 命令行参数、摘要输出和详细取证方式集中维护在 Agent 文档中，不在首页重复展示。
 
@@ -66,7 +65,7 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 - CDN、Anycast、IPv4/IPv6、缓存和代理远程解析可能造成正常差异
 - `198.18.0.0/15` 只表示可能存在本地 Fake-IP 接管，不证明上游污染
 - 只有连续采样、独立源、链路证据和排除项共同支持时，才使用 `suspected_pollution`
-- DNS 正常但 TCP/TLS/HTTPS 失败时，优先归为链路问题；普通 HTTPS 可达不代表桌面 Node WebSocket 已走代理
+- DNS 正常但 TCP/TLS/HTTPS 失败时，优先归为链路问题；普通 HTTPS 可达不代表 Node 或 Rust WebSocket 已走代理
 - 未获得用户授权时，不修改 DNS、hosts、路由、代理或 TUN
 - 不读取 Token、Cookie、Authorization、API Key 或账号会话
 - 不承诺消除真实的服务端容量限制或账号问题
@@ -81,10 +80,9 @@ LinkGuard 通过比较本机 DNS、网关 DNS 和独立 DoH/DoT 源，结合 Fak
 - `diagnosis/`：判定规则和解决路径
 - `playbooks/`：macOS、Windows、Linux 和代理客户端手册
 - `tools/dns_probe.py`：标准库只读 DNS 探针
-- `tools/path_probe.py`：代理、TUN、网关 DNS 和出口路径证据
+- `tools/path_probe.py`：系统/环境代理、Clash/Mihomo、TUN、网关 DNS、DoH 与出口路径证据
 - `tools/link_probe.py`：TCP、TLS、HTTPS、WebSocket 分层探针
 - `tools/history_probe.py`：连续采样、SQLite 历史和诊断快照
-- `tools/path_probe.py`：系统代理、环境代理、Clash/Mihomo、TUN 和 DoH 路径证据采集
 - `schemas/`：机器可读报告 Schema
 - `samples/`：诊断结果示例
 - `reports/latest.md`：当前报告模板

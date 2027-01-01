@@ -10,12 +10,10 @@ It does not directly change the user's computer. An authorized Agent reads the r
 
 ## Start here
 
-1. Read [docs/agent-quickstart.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/agent-quickstart.md).
-2. Read [AGENTS.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/AGENTS.md).
-3. Read [reports/latest.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/reports/latest.md).
-4. Read [diagnosis/network-basics.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/diagnosis/network-basics.md).
-5. Select a relevant playbook under [playbooks](https://github.com/yuxi1989/Codex-LinkGuard/tree/main/playbooks).
-6. Use [docs/agent-prompt.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/agent-prompt.md) when a copyable task prompt is needed.
+1. Read [AGENTS.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/AGENTS.md) and [agent quickstart](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/agent-quickstart.md).
+2. Select one symptom-specific diagnosis below; use [diagnostic decision tree](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/diagnostic-decision-tree.md) if unsure.
+3. Read [reports/latest.md](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/reports/latest.md) only as evidence if a current observation exists. Choose a relevant [playbook](https://github.com/yuxi1989/Codex-LinkGuard/tree/main/playbooks) only if needed.
+4. Use [copyable Agent prompt](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/docs/agent-prompt.md) when needed.
 
 ## Background
 
@@ -26,6 +24,7 @@ In some mainland China network environments, GFW-related DNS pollution, domain-r
 - Codex network timeout and suspected model-busy errors
 - DNS mismatch, SERVFAIL, NXDOMAIN, and suspected Fake-IP
 - TCP, TLS, HTTPS, and WebSocket failures
+- [Rust Codex WebSocket proxy bypass and verified repair](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/diagnosis/rust-websocket-proxy.md): model stream reset, same-version doctor A/B, respect_system_proxy, socket and completed Responses turn verification.
 - [Desktop Node WebSocket proxy bypass and verified repair](https://github.com/yuxi1989/Codex-LinkGuard/blob/main/diagnosis/node-websocket-proxy.md): actual socket-path evidence, process-scoped A/B, authorized persistence, rollback and Dot thread-control verification
 - IPv4/IPv6 differences
 - Proxy chain and egress diagnosis

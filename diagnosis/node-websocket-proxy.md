@@ -1,5 +1,7 @@
 # 桌面 Node WebSocket 代理绕过
 
+若模型本身断流或日志指向 Rust Responses / Remote Control，先读 [Rust WebSocket 代理绕过](rust-websocket-proxy.md)。本页保留 Node/durable 专项和共享 TCP 取证方法。
+
 ## 适用症状
 
 ChatGPT/Codex 桌面端的普通 HTTP 请求、模型回复、终端或文件访问正常，但 Dot 无法读取、创建或续接本地 Codex 会话；Cloud / Long-lived host 长时间重连，或远程设备控制握手超时。日志可能出现：

@@ -16,7 +16,7 @@ Use this page as the short entry point for routine LinkGuard tasks.
 - A single DNS mismatch is `answer_mismatch` or `insufficient_evidence`, not proof of pollution.
 - Do not infer a gateway's internal DoH/DoT use from client-side DNS results.
 - Do not expose credentials or persist one observed IP in `hosts`.
-- If desktop Dot control or durable WebSocket fails while HTTPS works, read [Node WebSocket proxy diagnosis](../diagnosis/node-websocket-proxy.md). Observe the actual failing process and socket; environment variables alone do not prove proxy use.
+- For model stream resets or Rust Responses/remote-control failures, read [Rust WebSocket proxy diagnosis](../diagnosis/rust-websocket-proxy.md). For Node/durable control failures, read [Node WebSocket proxy diagnosis](../diagnosis/node-websocket-proxy.md). Observe the actual failing process and socket; environment variables and a successful standalone HTTPS probe do not prove proxy use.
 - Do not modify DNS, routes, proxies, TUN, or accounts without explicit authorization.
 
 ## Data policy
@@ -27,4 +27,4 @@ Use this page as the short entry point for routine LinkGuard tasks.
 
 ## Scope
 
-The repository is a read-only knowledge base plus a standard-library DNS probe. It diagnoses DNS and transport evidence. It does not repair the machine, proxy traffic, or guarantee that a model-busy message is a service-side or DNS-side error.
+The repository is a knowledge base plus standard-library read-only diagnostic tools. It diagnoses DNS and transport evidence. It does not repair the machine, proxy traffic, or guarantee that a model-busy message is a service-side or DNS-side error.

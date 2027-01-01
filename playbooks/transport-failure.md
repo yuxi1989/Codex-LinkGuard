@@ -23,7 +23,8 @@
 - IPv4 成功、IPv6 失败：优先处理 IPv6 路由或双栈选择
 - TLS 成功但 HTTP 401/403：通常表示传输链路已建立，不要当作网络故障
 - WebSocket 握手失败：先确认 DNS、TCP、TLS，再检查代理是否支持升级
-- HTTPS/普通模型正常但 Dot/Cloud durable WebSocket 失败：检查 [Node WebSocket 代理绕过](../diagnosis/node-websocket-proxy.md)，核对故障进程实际 TCP 路径而非只看系统代理；不先修改 DNS
+- 模型断流或 Rust Responses/Remote Control 握手失败：检查 [Rust WebSocket 代理绕过](../diagnosis/rust-websocket-proxy.md)，优先验证同版本原生代理特性。
+- 普通模型正常但 Node/durable/Dot 控制失败：检查 [Node WebSocket 代理绕过](../diagnosis/node-websocket-proxy.md)；两类均核对实际 socket，不先修改 DNS。
 
 ## 允许的修复方向
 
